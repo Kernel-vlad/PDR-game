@@ -5,13 +5,119 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ЯВодій — шлях до впевненого керма</title>
 <meta name="description" content="ЯВодій — навчання правил дорожнього руху через короткі тренування, рейтинг і подорож картою.">
-<meta property="og:type" content="website"><meta property="og:title" content="ЯВодій — навчання ПДР у формі гри"><meta property="og:description" content="Тренування, іспит 20/20/2, рейтинг гравців, ШІ-інструктор і подорож картою."><meta name="theme-color" content="#f6f1e8">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ЯВодій — навчання ПДР у формі гри">
+<meta property="og:description" content="Тренування, іспит 20/20/2, рейтинг гравців, ШІ-інструктор і подорож картою.">
+<meta name="theme-color" content="#f5f6f3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Onest:wght@600;700;800&display=swap" rel="stylesheet">
+<script type="importmap">
+{
+  "imports": {
+    "three": "/vendor/three/build/three.module.js",
+    "three/addons/": "/vendor/three/examples/jsm/"
+  }
+}
+</script>
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<div id="hd"></div><div id="app"></div><div id="nav"></div><div id="ts"></div><div id="ov"></div>
-<script type="module" src="./ai.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<div id="bg-stage" aria-hidden="true">
+  <div class="bg-mesh"></div>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+  <div class="bg-grid"></div>
+  <svg class="bg-wave-svg" viewBox="0 0 1440 640" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="waveGradBack" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#7c6fec" stop-opacity="0.32"/>
+        <stop offset="50%" stop-color="#16804b" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="#f4895e" stop-opacity="0.30"/>
+      </linearGradient>
+      <linearGradient id="waveGradMid" x1="0" y1="0.2" x2="1" y2="0.8">
+        <stop offset="0%" stop-color="#f4895e" stop-opacity="0.28"/>
+        <stop offset="48%" stop-color="#7c6fec" stop-opacity="0.26"/>
+        <stop offset="100%" stop-color="#22a062" stop-opacity="0.28"/>
+      </linearGradient>
+      <linearGradient id="waveGradFront" x1="0" y1="0" x2="1" y2="0.4">
+        <stop offset="0%" stop-color="#22a062" stop-opacity="0.26"/>
+        <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.2"/>
+        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.24"/>
+      </linearGradient>
+      <linearGradient id="waveRim" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+        <stop offset="50%" stop-color="#ffffff" stop-opacity="0.55"/>
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path class="wave-layer wl-1" d="M-40 245 C220 120, 480 355, 760 225 C1040 95, 1260 270, 1480 175 L1480 640 L-40 640 Z" fill="url(#waveGradBack)"/>
+    <path class="wave-layer wl-2" d="M-40 315 C260 215, 540 420, 840 295 C1100 185, 1290 345, 1480 255 L1480 640 L-40 640 Z" fill="url(#waveGradMid)"/>
+    <path class="wave-layer wl-3" d="M-40 390 C300 305, 580 480, 890 370 C1140 280, 1320 420, 1480 340 L1480 640 L-40 640 Z" fill="url(#waveGradFront)"/>
+    <path class="wave-rim" d="M-40 315 C260 215, 540 420, 840 295 C1100 185, 1290 345, 1480 255" fill="none" stroke="url(#waveRim)" stroke-width="2.2"/>
+  </svg>
+  <svg class="bg-horizon" viewBox="0 0 1440 420" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="bgRoadGlow" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="currentColor" stop-opacity="0.32"/>
+        <stop offset="100%" stop-color="currentColor" stop-opacity="0.04"/>
+      </linearGradient>
+    </defs>
+    <path class="hill-back" d="M0 210 Q220 120 470 185 T960 155 T1440 190 L1440 420 L0 420 Z"/>
+    <path class="hill-mid" d="M0 265 Q340 180 710 238 T1440 220 L1440 420 L0 420 Z"/>
+    <polygon class="road-ribbon" points="694,216 746,216 1050,420 390,420" fill="url(#bgRoadGlow)"/>
+    <line class="road-dash" x1="720" y1="224" x2="720" y2="420"/>
+  </svg>
+  <div class="bg-flanks">
+    <svg class="flank-item fl-car" viewBox="0 0 160 84">
+      <path d="M18 52 L28 30 Q35 18 54 18 H98 Q114 18 124 30 L142 38 Q150 42 150 52 V60 H12 V54 Z"/>
+      <circle cx="44" cy="62" r="11"/>
+      <circle cx="118" cy="62" r="11"/>
+      <path d="M44 26 H96 L110 38 H34 Z"/>
+    </svg>
+    <svg class="flank-item fl-stop" viewBox="0 0 120 120">
+      <polygon points="36,8 84,8 112,36 112,84 84,112 36,112 8,84 8,36"/>
+      <polygon points="41,19 79,19 101,41 101,79 79,101 41,101 19,79 19,41"/>
+    </svg>
+    <svg class="flank-item fl-speed" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="48"/>
+      <path d="M26 78 A40 40 0 1 1 94 78"/>
+      <line x1="60" y1="62" x2="86" y2="36"/>
+      <circle cx="60" cy="62" r="7"/>
+    </svg>
+    <svg class="flank-item fl-main" viewBox="0 0 120 120">
+      <polygon points="60,8 112,60 60,112 8,60"/>
+      <polygon points="60,26 94,60 60,94 26,60"/>
+    </svg>
+    <svg class="flank-item fl-warn" viewBox="0 0 120 110">
+      <polygon points="60,10 112,98 8,98"/>
+      <line x1="60" y1="40" x2="60" y2="68"/>
+      <circle cx="60" cy="81" r="4"/>
+    </svg>
+    <svg class="flank-item fl-wheel" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="46"/>
+      <circle cx="60" cy="60" r="12"/>
+      <path d="M18 54 H48 M72 54 H102 M60 72 V104"/>
+    </svg>
+  </div>
+  <div class="bg-floaters">
+    <span class="bg-floater f1"></span>
+    <span class="bg-floater f2"></span>
+    <span class="bg-floater f3"></span>
+    <span class="bg-floater f4"></span>
+    <span class="bg-floater f5"></span>
+    <span class="bg-floater f6"></span>
+    <span class="bg-floater f7"></span>
+    <span class="bg-floater f8"></span>
+  </div>
+</div>
+<header id="hd" class="topbar"></header>
+<main id="app"></main>
+<nav id="nav" class="mobile-dock" aria-label="Мобільна навігація"></nav>
+<div id="ts" role="status" aria-live="polite"></div>
+<div id="ov"></div>
+<script type="module" src="./scenes3d.mjs"></script>
 <script src="./app.js"></script>
 <script src="./extras.js"></script>
 </body>

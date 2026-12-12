@@ -1,126 +1,506 @@
-/* ЯВодій: іспит 20/20/2, робота над помилками, рейтинг гравців */
-(function(){
-var MIN=20,ERR=2;
-function startExam(){runSpec([['mix',20]],'Іспит',1,{exam:1})}
-function errSpec(){var c={};(P.err||[]).forEach(function(e){c[e.c]=(c[e.c]||0)+1});var k=Object.keys(c).sort(function(a,b){return c[b]-c[a]}).slice(0,3);var n=Math.ceil(10/k.length);return k.map(function(x){return[x,n]})}
-function tick(){if(!G||!G.meta||!G.meta.exam||!G.dl||!inQ){if(G)clearInterval(G.ex);return}
- var r=G.dl-Date.now();if(r<=0)return endExam('time');
- var e=$('exc');if(!e){e=document.createElement('div');e.id='exc';e.className='pill';app.insertBefore(e,app.firstChild)}
- e.textContent='⏳ '+Math.floor(r/6e4)+':'+('0'+Math.floor(r%6e4/1e3)).slice(-2)+' · помилок: '+(G.i-G.ok)+' з '+ERR+' дозволених'}
-function endExam(why){clearInterval(G.ex);G.exFail=why;finish()}
-var _ask=ask;ask=function(){var x=G&&G.meta&&G.meta.exam;
- if(x){if(!G.dl){G.dl=Date.now()+MIN*6e4;G.ex=setInterval(tick,1e3)}
-  if(G.i-G.ok>ERR)return endExam('err');if(Date.now()>G.dl)return endExam('time')}
- _ask();if(x)tick()};
-var _fin=finish;finish=function(){var x=G&&G.meta&&G.meta.exam;if(x)clearInterval(G.ex);_fin();if(!x)return;
- var w=G.exFail?G.i-G.ok:G.qs.length-G.ok,pass=!G.exFail&&w<=ERR&&Date.now()<=G.dl,b=P.exam||(P.exam={tries:0,passed:0});
- b.tries++;if(pass)b.passed++;save();
- app.insertAdjacentHTML('afterbegin','<div class="card res"><div style="font-size:44px">'+(pass?'🎉':'😕')+'</div><h2>'+(pass?'Іспит складено!':'Іспит не складено')+'</h2><p>Помилок: '+w+' (дозволено '+ERR+')'+(G.exFail=='time'?' · час вийшов':'')+'</p></div>')};
-var _vh=viewHome;viewHome=function(){_vh();var b=P.exam||{},e=P.err&&P.err.length;
- app.insertAdjacentHTML('beforeend','<div class="card"><h2>🎓 Іспит як у сервісному центрі</h2><p>20 питань, 20 хвилин, до 2 помилок.'+(b.tries?' Спроб: '+b.tries+', складено: '+(b.passed||0)+'.':'')+'</p><button class="btn" id="exb">Почати іспит</button></div><div class="card"><h2>🔁 Робота над помилками</h2><p>'+(e?'Тренуємо теми, де ти помиляєшся найчастіше.':'Помилок поки немає — спершу потренуйся.')+'</p><button class="btn b" id="erb"'+(e?'':' disabled')+'>Виправити помилки</button></div>');
- $('exb').onclick=startExam;$('erb').onclick=function(){runSpec(errSpec(),'Робота над помилками',1,{})}};
-})();
+/* ЯВодій: Щоденне колесо нагород, флешкартки інтервального повторення та навчальний план */
+(function () {
+  window.showWheel = function showWheel() {
+    if (!P) return;
+    if (P.wheelDate === td()) {
+      return toast('Наступне обертання буде доступне завтра');
+    }
+    var labels = [
+      '25 монет',
+      '50 монет',
+      '100 монет',
+      'Мідний фініш',
+      'Захист серії',
+      '30 монет',
+      'Нічний фініш',
+      'Міський парк',
+    ];
+    $('ov').innerHTML =
+      '<div class="mod" role="dialog" aria-modal="true" aria-label="Колесо нагород">' +
+        '<div class="card" style="text-align:center">' +
+          '<div class="card-head" style="margin-bottom:4px">' +
+            '<div style="text-align:left"><div class="kicker">ЩОДЕННА НАГОРОДА</div><h2>Колесо маленьких перемог</h2></div>' +
+            '<button class="x" id="wheel-close" aria-label="Закрити">✕</button>' +
+          '</div>' +
+          '<p>Одне обертання на день. Монети та фініші авто зберігаються в твоєму профілі.</p>' +
+          '<div class="wheel-pointer">▼</div>' +
+          '<div class="wheel" id="wheel">' +
+            labels
+              .map(function (l, i) {
+                var a = i * 45 + 22.5;
+                return (
+                  '<span class="wheel-label" style="transform:rotate(' +
+                  a +
+                  'deg) translateY(-90px) rotate(-' +
+                  a +
+                  'deg)">' +
+                  esc(l) +
+                  '</span>'
+                );
+              })
+              .join('') +
+          '</div>' +
+          '<button class="btn full" id="spin">Обертати колесо</button>' +
+          '<div id="wheel-result"></div>' +
+        '</div>' +
+      '</div>';
 
-/* City, garage, study plan and daily fortune wheel add-on. */
-(function(){
- P.coins=Number(P.coins)||0;P.garageSkins=P.garageSkins||['olive'];P.cityTopics=P.cityTopics||[];P.plan=P.plan||{minutes:40,days:[1,2,3,4,5],exam:''};
- TABS.push(['city','🏙️','Місто']);
- var _render=render;
- render=function(){if(TAB==='city'){stop3d();cancelAnimationFrame(raf);hdr();nav();viewCity();localizeUI();return}_render()};
- var _begin=begin;begin=function(qs,title,meta){if(title==='Екстрена ситуація')qs.forEach(function(q){q.T=9});return _begin(qs,title,meta)};
- armEm=function(){clearTimeout(emT);function schedule(ms){emT=setTimeout(function(){if(!P||document.hidden||inQ||TAB==='duel'||Date.now()-P.emAt<18e4){schedule(25e3+Math.random()*55e3);return}P.emAt=Date.now();$('ov').innerHTML='<div class="mod"><div class="card"><div style="font-size:35px">🚨</div><p class="eyebrow">МІНІТРЕНУВАННЯ</p><h2>Раптова ситуація на дорозі</h2><p>Маєш 9 секунд на відповідь. Готовий/готова перевірити реакцію?</p><button class="btn" id="oy">Почати зараз</button><button class="btn g" id="on">Продовжити навчання</button></div></div>';var y=$('oy'),n=$('on');if(y)y.onclick=function(){$('ov').innerHTML='';startEm()};if(n)n.onclick=function(){$('ov').innerHTML='';schedule(45e3+Math.random()*115e3)}},ms)}schedule(35e3+Math.random()*100e3)};
- document.addEventListener('visibilitychange',function(){if(!document.hidden&&!inQ&&TAB!=='duel'&&!$('ov').innerHTML)armEm()});
- var _runSpec=runSpec;runSpec=async function(spec,title,st,meta){meta=meta||{};if(title==='Тренування'&&spec&&spec[0])meta.topic=spec[0][0];return _runSpec(spec,title,st,meta)};
- var _finish=finish;finish=function(){var topic=G&&G.meta&&G.meta.topic,passed=G&&G.ok>=Math.ceil(G.qs.length*.6),stage=G&&G.meta&&G.meta.stage,newTopic=topic&&passed&&P.cityTopics.indexOf(topic)<0,newStage=stage&&passed&&P.cityTopics.indexOf('stage-'+stage)<0;_finish();if(newStage)P.cityTopics.push('stage-'+stage);if(newTopic)P.cityTopics.push(topic);if(newTopic||newStage){P.coins=(Number(P.coins)||0)+15;save();toast('🏙️ Новий маршрут відкрито! +15 монет')}};
- var _viewHome=viewHome;viewHome=function(){_viewHome();app.insertAdjacentHTML('beforeend','<div class="card"><div class="top"><b>🧭 Твій навчальний план</b><button class="x" id="open-plan">Налаштувати</button></div><p>'+P.plan.minutes+' хв на день · '+(P.plan.days||[]).length+' днів на тиждень'+(P.plan.exam?' · ціль '+esc(P.plan.exam):'')+'</p><div class="mb"><i style="width:'+Math.min(100,Math.round((P.done?Object.keys(P.done).length:0)/ST.length*100))+'%"></i></div><small>'+Object.keys(P.done||{}).length+' з '+ST.length+' етапів пройдено</small></div><div class="card"><div class="top"><b>🎡 Колесо нагород</b><span>'+(P.wheelDate===td()?'Завтра знову':'Є безкоштовне обертання')+'</span></div><p>За заняття відкривай монети, міські прикраси та відтінки авто.</p><button class="btn b" id="open-wheel" '+(P.wheelDate===td()?'disabled':'')+'>'+(P.wheelDate===td()?'Нагороду вже забрано':'Крутити колесо')+'</button></div>');$('open-plan').onclick=function(){SUB='plan';go('me')};$('open-wheel').onclick=function(){showWheel()}};
- var _viewMe=viewMe;
- viewMe=function(){if(SUB==='garage'){viewGarage();return}if(SUB==='plan'){viewPlan();return}_viewMe();var tabs=document.querySelector('.tabs');if(tabs)tabs.insertAdjacentHTML('beforeend','<button data-s="garage">🚘 Гараж</button><button data-s="plan">🗓️ План</button>')};
- function viewGarage(){hdr();nav();app.innerHTML='<div class="card"><button class="x" id="garage-back">← Профіль</button><h1 style="margin-top:14px">🚘 Мій гараж</h1><p>Авто й персональні відтінки в одному місці.</p></div>'+(P.pro?'<div class="card"><div class="garage-scene"><div class="eyebrow">'+esc(P.nick)+' · ВЛАСНИЙ ГАРАЖ</div><div class="garage-car">'+carSvg(CAR[P.eq.car]||'#71866f')+'</div></div><h2 style="margin-top:16px">Колекція відтінків</h2><div class="garage-skins">'+[['olive','Оливковий','#71866f'],['copper','Мідний','#c8794c'],['night','Нічний','#343c4d'],['cream','Вершковий','#e4cda7']].map(function(s){var has=P.garageSkins.indexOf(s[0])>=0,on=(P.garageSkin||'olive')===s[0];return'<button class="garage-skin" data-gskin="'+s[0]+'"><span style="display:block;height:24px;border-radius:8px;background:'+s[2]+';margin-bottom:7px"></span>'+s[1]+'<br><small>'+(on?'Обрано':has?'Обрати':'🪙 60')+'</small></button>'}).join('')+'</div><p>Баланс: 🪙 '+P.coins+' · Нові відтінки можна виграти або відкрити монетами.</p></div>':'<div class="card"><div class="garage-scene"><div class="eyebrow">ПЕРСОНАЛЬНИЙ ПРОСТІР</div><div class="garage-car">'+carSvg(CAR[P.eq.car]||'#71866f')+'</div></div><h2 style="margin-top:14px">Твоя машина чекає на гараж</h2><p>Premium відкриває гараж із персональними кольорами авто та новими варіантами оформлення.</p><button class="btn" id="garage-buy">🔑 Розблокувати гараж з Premium</button><p style="text-align:center">Якщо підписка зараз не на часі — продовжуй навчатися безкоштовно. Райони міста й базові нагороди доступні всім.</p></div>');$('garage-back').onclick=function(){SUB='skin';viewMe()};if($('garage-buy'))$('garage-buy').onclick=function(){go('pro')};app.onclick=function(e){var b=e.target.closest('[data-gskin]');if(!b)return;var id=b.dataset.gskin;if(P.garageSkins.indexOf(id)<0){if(P.coins<60)return toast('Потрібно 60 монет — зароби їх на колесі або за уроки');P.coins-=60;P.garageSkins.push(id)}P.garageSkin=id;P.eq.car={olive:'c5',copper:'c1',night:'c2',cream:'c0'}[id];save();viewGarage()}}
- function viewPlan(){hdr();nav();var p=P.plan,ds=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];app.innerHTML='<div class="card"><button class="x" id="plan-back">← Профіль</button><h1 style="margin-top:14px">🗓️ Мій план навчання</h1><p>Невеликі регулярні заняття допоможуть спокійно підготуватися до теорії.</p></div><div class="card"><h2>Час на день: <b id="mins">'+p.minutes+' хв</b></h2><input id="minutes" type="range" min="20" max="90" step="10" value="'+p.minutes+'"><div class="top"><span>20 хв</span><span>90 хв</span></div><h2 style="margin-top:18px">Дні для навчання</h2><div class="plan-days">'+ds.map(function(d,i){return'<button data-day="'+i+'" class="'+(p.days.indexOf(i)>=0?'on':'')+'">'+d+'</button>'}).join('')+'</div><label class="setting-label">Дата іспиту або особиста ціль<input id="exam-date" type="date" value="'+esc(p.exam||'')+'"></label><div class="pill">Це персональний план; нагадування з цієї сторінки не надсилаються.</div><button class="btn" id="plan-save">Зберегти план</button></div><div class="card"><h2>Готовність за пройденими етапами</h2><div class="big">'+Math.round(Object.keys(P.done||{}).length/ST.length*100)+'%</div><p>'+Object.keys(P.done||{}).length+' з '+ST.length+' етапів пройдено.</p></div>';$('plan-back').onclick=function(){SUB='skin';viewMe()};$('minutes').oninput=function(){$('mins').textContent=this.value+' хв'};app.onclick=function(e){var d=e.target.closest('[data-day]');if(d){var k=+d.dataset.day,i=p.days.indexOf(k);if(i<0)p.days.push(k);else p.days.splice(i,1);viewPlan();return}if(e.target.id==='plan-save'){p.minutes=+$('minutes').value;p.exam=$('exam-date').value;save();toast('План збережено');go('home')}}}
- function showWheel(){if(P.wheelDate===td())return toast('Наступне обертання буде доступне завтра');var labels=['25 монет','50 монет','100 монет','Мідний відтінок','🛡️ Захист серії','30 монет','Нічний відтінок','Міський парк'];$('ov').innerHTML='<div class="mod"><div class="card" style="width:min(440px,100%);text-align:center"><button class="x" id="wheel-close" style="float:right">✕</button><p class="eyebrow">ЩОДЕННА НАГОРОДА</p><h2>Колесо маленьких перемог</h2><p>Одне обертання на день. Нагороди — ігрові й залишаються у твоєму профілі.</p><div class="wheel-pointer">▼</div><div class="wheel" id="wheel">'+labels.map(function(l,i){var a=i*45+22;return'<span class="wheel-label" style="transform:rotate('+a+'deg) translateY(-91px) rotate(-'+a+'deg)">'+l+'</span>'}).join('')+'</div><button class="btn" id="spin">Обертати</button><div id="wheel-result"></div></div></div>';$('wheel-close').onclick=function(){$('ov').innerHTML=''};$('spin').onclick=function(){var btn=$('spin'),wheel=$('wheel'),index=Math.floor(Math.random()*labels.length),turns=1800+Math.random()*720;btn.disabled=true;wheel.style.transform='rotate('+turns+'deg)';setTimeout(function(){var reward=labels[index];if(index===0)P.coins+=25;else if(index===1)P.coins+=50;else if(index===2)P.coins+=100;else if(index===3){if(P.garageSkins.indexOf('copper')<0)P.garageSkins.push('copper');else P.coins+=35}else if(index===4)P.streakShield=(P.streakShield||0)+1;else if(index===5)P.coins+=30;else if(index===6){if(P.garageSkins.indexOf('night')<0)P.garageSkins.push('night');else P.coins+=35}else P.cityDecor=true;P.wheelDate=td();save();$('wheel-result').innerHTML='<div class="pill">🎉 Твоя нагорода: <b>'+reward+'</b>'+(reward.indexOf('відтінок')>=0?' — гаражні скіни зберігаються до відкриття гаража.':'')+'</div><button class="btn g" id="wheel-done">Продовжити</button>';btn.remove();$('wheel-done').onclick=function(){$('ov').innerHTML='';render()}},4100)}}
- function viewCity(){var topics=[['sg','Знаки пріоритету','🚦'],['sc','Перехрестя','↗️'],['tf','Швидкість і правила','🛣️'],['td','Небезпечні ситуації','🌧️'],['au','Знаки на слух','🔊'],['em','Екстрені ситуації','🚨'],['ped','Пішоходи','🚶'],['light','Світлофори','🚥']],open=Math.min(topics.length,P.cityTopics.length+Object.keys(P.done||{}).length);var pts=[[120,90],[285,75],[450,105],[530,220],[390,325],[210,320],[75,245],[285,210]],nodes=topics.map(function(t,i){var unlocked=i<open,x=pts[i][0],y=pts[i][1];return'<g><rect x="'+(x-54)+'" y="'+(y-27)+'" width="108" height="55" rx="12" fill="'+(unlocked?'#fffdf7':'#e8e3d9')+'" stroke="'+(unlocked?'#74896e':'#c7bfb1')+'"/><text x="'+x+'" y="'+(y-4)+'" text-anchor="middle" font-size="17">'+(unlocked?t[2]:'🔒')+'</text><text x="'+x+'" y="'+(y+17)+'" text-anchor="middle" font-size="9" fill="#3b3a32">'+t[1]+'</text><circle cx="'+x+'" cy="'+(y+42)+'" r="7" fill="'+(unlocked?'#d87943':'#bdb7aa')+'"/></g>'}).join('');app.innerHTML='<div class="card hero"><p class="eyebrow">ТВОЄ МІСТО ЗРОСТАЄ РАЗОМ ІЗ ЗНАННЯМИ</p><h1>Місто водія 🏙️</h1><p>Кожна опанована тема відкриває новий район, перехрестя й будівлі. Пройди урок і тренування, щоб прокласти наступну дорогу.</p><div class="city-key"><span><i class="city-dot"></i> відкритий район</span><span><i class="city-dot locked"></i> ще попереду</span></div></div><div class="card"><svg class="city-art" viewBox="0 0 600 410" role="img" aria-label="Мапа твого навчального міста"><path d="M-10 155 C100 150 90 265 205 240 S300 105 360 155 S435 270 610 250" fill="none" stroke="#c4b7a3" stroke-width="48" stroke-linecap="round"/><path d="M-10 155 C100 150 90 265 205 240 S300 105 360 155 S435 270 610 250" fill="none" stroke="#f8f4eb" stroke-width="38" stroke-linecap="round"/><path d="M-10 155 C100 150 90 265 205 240 S300 105 360 155 S435 270 610 250" fill="none" stroke="#d8b278" stroke-width="2" stroke-dasharray="11 10" stroke-linecap="round"/>'+nodes+'<g fill="#a2b493"><circle cx="38" cy="65" r="14"/><circle cx="560" cy="65" r="18"/><circle cx="55" cy="350" r="18"/><circle cx="555" cy="350" r="14"/></g><g fill="#dfad72"><rect x="40" y="110" width="27" height="20" rx="3"/><rect x="490" y="120" width="28" height="22" rx="3"/><rect x="470" y="310" width="30" height="24" rx="3"/></g></svg><p style="margin-top:12px">Відкриті райони: <b>'+open+'</b> · монети: <b>🪙 '+P.coins+'</b></p></div><div class="card"><h2>Райони</h2>'+topics.map(function(t,i){var u=i<open;return'<div class="district '+(u?'':'locked')+'"><b>'+(u?t[2]:'🔒')+' '+t[1]+'</b><p>'+(u?'Дороги й об’єкти цього району відкриті.':'Вивчи ще '+(i-open+1)+' '+(i-open===0?'тему':'теми')+' або пройди етап.')+'</p>'+(u?'<button class="btn g" data-topic="'+t[0]+'">Перейти до навчання</button>':'')+'</div>'}).join('')+(P.cityDecor?'<div class="pill">🌳 У місті з’явився новий парк!</div>':'')+'</div>';app.onclick=function(e){var b=e.target.closest('[data-topic]');if(b){go('learn');setTimeout(function(){var d=[].slice.call(document.querySelectorAll('details.ls')),ix={sg:0,sc:1,tf:3,td:4,au:0,em:7}[b.dataset.topic]||0;if(d[ix]){d[ix].open=true;d[ix].scrollIntoView({behavior:'smooth',block:'center'})}},80)}}}
- viewPro=function(){app.innerHTML='<div class="card hero"><p class="eyebrow">PREMIUM · ВЛАСНИЙ ГАРАЖ</p><h1>Більше місця для твого шляху</h1><p>Гараж із персональними скінами авто, преміум-функції навчання та поглиблена аналітика.</p></div><div class="card"><h2>Що входить</h2><div class="pl"><span>Гараж і колекція авто-скінів</span><b>✓</b></div><div class="pl"><span>Детальний аналіз помилок</span><b>✓</b></div><div class="pl"><span>Більше можливостей ШІ-інструктора</span><b>✓</b></div><div class="pill">Місто, навчальні теми та базові щоденні нагороди залишаються доступними без підписки.</div></div><div class="card"><h2>Оберіть термін</h2><div class="district"><b>1 місяць</b><p>Ціну буде показано після підключення оплати.</p></div><div class="district"><b>6 місяців</b><p>Ціну буде показано після підключення оплати.</p></div><div class="district"><b>12 місяців</b><p>Ціну буде показано після підключення оплати.</p></div><button class="btn" disabled>Підписка поки недоступна</button><p>Тут ще не підключено оплату, тож списання не відбудеться. Якщо зараз не на часі — усе гаразд, продовжуй навчатися безкоштовно.</p><button class="btn g" id="premium-back">Повернутися</button></div>'; $('premium-back').onclick=function(){SUB='garage';go('me')}};
- armEm();
- render();
-})();
+    $('wheel-close').onclick = function () {
+      $('ov').innerHTML = '';
+    };
 
-/* Reference inspired editorial cards, team signature, and smoother crossing animation. */
-(function(){
- var prevHome=viewHome;viewHome=function(){prevHome();app.insertAdjacentHTML('beforeend','<div class="card resource-head"><div><p class="eyebrow">КОРИСНО ЗНАТИ</p><h2>Підготовка до іспиту — коротко й по суті</h2><p>Добірка матеріалів для наступного кроку на шляху до посвідчення.</p></div><a class="btn resource-all" href="https://idriver.ai/" target="_blank" rel="noopener">Усі інструкції ↗</a></div><div class="resource-grid"><a class="resource-card" href="https://idriver.ai/" target="_blank" rel="noopener"><span class="resource-art">🚘</span><b>Як отримати права в Україні: покроково</b><small>Підготовка · 8 хв</small><span class="resource-arrow">↗</span></a><a class="resource-card" href="https://hsc.gov.ua/index/poslugi/vidacha-posvidchennya-vodiya/pitannya-ta-ispit-z-pdr/" target="_blank" rel="noopener"><span class="resource-art">📋</span><b>Теоретичний іспит у сервісному центрі МВС</b><small>Офіційне джерело · ГСЦ МВС</small><span class="resource-arrow">↗</span></a><a class="resource-card" href="https://idriver.ai/" target="_blank" rel="noopener"><span class="resource-art">🛣️</span><b>Практичний іспит: маршрути й підготовка</b><small>Поради водієві · 10 хв</small><span class="resource-arrow">↗</span></a></div><div class="team-signature">Навчальний проєкт команди <b>Вектор</b> · доповнення до ЯВодій</div>')};
- var prevRender=render;render=function(){prevRender();if($('hd')&&!$('team-mark'))$('hd').insertAdjacentHTML('beforeend','<span id="team-mark" class="team-mark">ВЕКТОР</span>')};
- var prevPlay=play;play=function(sc){cancelAnimationFrame(raf);var start=null,baseSpeed=2.25;function frame(ts){if(!start)start=ts;var time=(ts-start)/1000,active=false;sc.cars.forEach(function(c){var wait=(c.r||0)*.85,elapsed=Math.max(0,time-wait),accel=Math.min(1,elapsed/.55),speed=baseSpeed*(.18+.82*(accel*accel*(3-2*accel))),dist=.8+elapsed*speed,el=$('c-'+c.l);if(dist<c.len)active=true;if(el)el.setAttribute('transform',tf(c,Math.min(dist,c.len)))});if(active)raf=requestAnimationFrame(frame)}raf=requestAnimationFrame(frame)};
-})();
-(function(){
-/* Avoid repeating recently seen questions across sessions. */
- P.seenQs=P.seenQs||[];var _buildQs=buildQs;buildQs=async function(spec,st){var qs=await _buildQs(spec,st),seen=P.seenQs.slice();for(var i=0;i<qs.length;i++){var key0=key(qs[i]);if(seen.indexOf(key0)>=0){var k=qs[i].cat;for(var n=0;n<24;n++){var alt=bq(k,Math.random,spec[0]&&spec[0][2],st);var ak=key(alt);if(seen.indexOf(ak)<0){qs[i]=alt;key0=ak;break}}}seen.push(key0)}P.seenQs=seen.slice(-180);save();return qs};
-/* Ukrainian voice only: never silently substitute Russian voice. */
- say=function(text){try{speechSynthesis.cancel();var lang=P&&P.voice||'uk-UA',voices=speechSynthesis.getVoices(),voice=voices.filter(function(v){return v.lang.toLowerCase()===lang.toLowerCase()})[0];if(!voice){toast(lang==='uk-UA'?'У браузері немає українського голосу. Установи український голос у налаштуваннях пристрою.':'Не знайдено голос для обраної мови. Установи його в налаштуваннях пристрою.');return}var u=new SpeechSynthesisUtterance(text);u.lang=lang;u.voice=voice;u.rate=.94;u.pitch=1;speechSynthesis.speak(u)}catch(e){toast('Озвучення недоступне в цьому браузері')}};
-/* More complete set of uncommon, but real, Ukrainian road signs. */
- var rare=[['rail','Залізничний переїзд без шлагбаума'],['roundabout','Круговий рух'],['endlimit','Кінець обмеження максимальної швидкості'],['overtake','Обгін заборонено'],['weight','Обмеження маси'],['height','Обмеження висоти'],['slippery','Слизька дорога'],['stones','Викидання каміння'],['animals','Дикі тварини'],['tunnel','Тунель']];
- rare.forEach(function(item){if(!SG.some(function(s){return s[0]===item[0]}))SG.push(item)});
- var _si=si;si=function(t){var x={rail:'<polygon points="60,5 114,60 60,115 6,60" fill="#fff" stroke="#222" stroke-width="4"/><path d="M35 84L49 46h12l14 38M41 70h38M45 58h30" fill="none" stroke="#222" stroke-width="6"/><path d="M32 43l56 14" stroke="#d32624" stroke-width="8"/>',roundabout:'<circle cx="60" cy="60" r="54" fill="#1d4fb8" stroke="#fff" stroke-width="3"/><path d="M44 31a25 25 0 0 1 37 12l-8 5 20 5-3-20-7 6a34 34 0 0 0-49-17zM79 72a25 25 0 0 1-37-12l8-5-20-5 3 20 7-6a34 34 0 0 0 49 17z" fill="#fff"/>',endlimit:'<circle cx="60" cy="60" r="54" fill="#fff" stroke="#333" stroke-width="5"/><text x="60" y="72" text-anchor="middle" font-size="36" font-weight="800" fill="#222">50</text><path d="M24 96L96 24" stroke="#d32624" stroke-width="8"/>',overtake:'<circle cx="60" cy="60" r="54" fill="#fff" stroke="#d32624" stroke-width="9"/><circle cx="46" cy="57" r="17" fill="#d32624"/><circle cx="74" cy="57" r="17" fill="#222"/><path d="M29 82h60" stroke="#222" stroke-width="5"/>',weight:'<circle cx="60" cy="60" r="54" fill="#fff" stroke="#d32624" stroke-width="9"/><text x="60" y="72" text-anchor="middle" font-size="35" font-weight="800" fill="#222">7,5т</text>',height:'<circle cx="60" cy="60" r="54" fill="#fff" stroke="#d32624" stroke-width="9"/><text x="60" y="72" text-anchor="middle" font-size="33" font-weight="800" fill="#222">3,5м</text>',slippery:'<polygon points="60,5 115,108 5,108" fill="#fff" stroke="#d32624" stroke-width="9"/><path d="M38 83q14-18 27 0t25 0M43 94h36" fill="none" stroke="#222" stroke-width="5"/>',stones:'<polygon points="60,5 115,108 5,108" fill="#fff" stroke="#d32624" stroke-width="9"/><path d="M33 79l9-17 11 17 8-14 15 19M31 91h57" fill="none" stroke="#222" stroke-width="6"/>',animals:'<polygon points="60,5 115,108 5,108" fill="#fff" stroke="#d32624" stroke-width="9"/><path d="M34 78l10-12 12 5 8-12 10 10 8 1-3 10-10-2-7 12-8-10-12 2z" fill="#222"/>',tunnel:'<rect x="7" y="7" width="106" height="106" fill="#1d4fb8" stroke="#fff" stroke-width="4"/><path d="M28 91V57a32 32 0 0 1 64 0v34" fill="none" stroke="#fff" stroke-width="8"/><path d="M43 91V59a17 17 0 0 1 34 0v32" fill="none" stroke="#fff" stroke-width="5"/>'};return x[t]||_si(t)};
-})();
-(function(){
- EM.push(['Відчули запах газу після ДТП біля газової мережі. Який прямий номер аварійної газової служби?','104','101','102','103','Відійдіть від місця витоку та телефонуйте 104 або на єдиний номер 112.']);
- EM.push(['Потрібно викликати поліцію після ДТП без постраждалих. Який прямий номер?','102','101','103','104','Поліція — 102; за потреби можна звернутися до єдиного номера 112.']);
- EM.push(['Постраждалому потрібна екстрена медична допомога. Який прямий номер?','103','101','102','104','Швидка медична допомога — 103; також працює єдиний номер 112.']);
- EM.push(['Через пожежу в авто потрібні рятувальники. Який прямий номер?','101','102','103','104','Служба порятунку — 101; через 112 можна викликати кілька служб.']);
- var oldLearn=viewLearn;viewLearn=function(){oldLearn();app.insertAdjacentHTML('beforeend','<div class="card"><h2>⚙️ Налаштування ШІ-інструктора</h2><p>Питання ШІ працюватимуть після налаштування Firebase AI Logic у проєкті. API-ключ не вставляй у код сторінки.</p><ol><li>У Firebase Console створи або вибери проєкт і зареєструй вебзастосунок.</li><li>Увімкни Firebase AI Logic та дозволену модель Gemini.</li><li>Підключи Firebase App Check для захисту запитів.</li><li>Переконайся, що вебконфігурація в застосунку відповідає цьому проєкту.</li><li>Перезавантаж застосунок і перевір запит до ШІ-інструктора.</li></ol><p>Якщо Firebase AI Logic не налаштовано, тренування використовують локальні питання.</p><a class="btn g" href="https://console.firebase.google.com/" target="_blank" rel="noopener">Відкрити Firebase Console ↗</a></div>')};
-})();
-/* Refined landing, consistent line icons, contribution calendar, and illustrated 3D garage. */
-(function(){
- var icon={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-6h-4v6H4a1 1 0 0 1-1-1z"/>',map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15m6-12v15"/>',duel:'<path d="m7 4 13 13M17 4 4 17M4 4l5 5m7 7 4 4M20 4l-5 5m-7 7-4 4"/>',learn:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5v17m4-15h8m-8 4h8"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/>',city:'<path d="M3 21V9l5 3V6l6 4V3l7 4v14z"/><path d="M7 16h1m4-2h1m4 4h1"/>'};
- var _nav=nav;nav=function(){$('nav').innerHTML=TABS.map(function(t){var id=t[0],d=icon[id]||icon.home;return'<button data-t="'+id+'" class="'+(TAB===id?'on':'')+'"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg></span><small>'+t[2]+'</small></button>'}).join('')};
- var _home=viewHome;viewHome=function(){_home();var welcome=document.createElement('section');welcome.className='welcome-panel';welcome.innerHTML='<div class="welcome-copy"><span class="welcome-kicker">ЯВОДІЙ · ВЕКТОР</span><h1>Вітаємо на шляху до впевненого керма</h1><p>Короткі тренування, зрозумілий прогрес і практика правил у власному темпі.</p><button class="btn welcome-cta" id="welcome-start">Почати тренування <span>→</span></button><div class="welcome-points"><span>✓ Навчання за темами</span><span>✓ Прогрес зберігається</span><span>✓ Працює офлайн</span></div></div><div class="welcome-art"><div class="sun-disc"></div><div class="welcome-road"></div><div class="welcome-car">'+carSvg(CAR[P.eq.car]||'#71866f')+'</div><span class="welcome-pin">'+Math.round(P.elo)+' ELO</span></div>';
- app.insertBefore(welcome,app.firstChild);$('welcome-start').onclick=function(){runSpec([['mix',10]],'Швидке тренування',1,{quick:1})}};
- var _rec=rec;rec=function(q,ok,ch){_rec(q,ok,ch);P.activity=P.activity||{};var d=td();P.activity[d]=(P.activity[d]||0)+1;var keys=Object.keys(P.activity).sort();while(keys.length>120)delete P.activity[keys.shift()];save()};
- var _profile=viewMe;viewMe=function(){if(SUB==='garage'){garage3d();return}_profile();var box=$('sb');if(box){var active=P.activity||{},vals=[];for(var i=83;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var k=td(d);vals.push([k,active[k]||0])}box.insertAdjacentHTML('beforeend','<div class="card activity-card"><div class="activity-title"><div><span class="welcome-kicker">ПОСЛІДОВНІСТЬ</span><h2>Твоя активність</h2></div><span class="activity-total">'+Object.keys(active).length+' днів</span></div><p>Кожен квадрат — день, коли ти розв’язував завдання. Більше практики — насиченіший зелений.</p><div class="heatmap" aria-label="Календар активності за 12 тижнів">'+vals.map(function(x){var l=x[1]===0?0:x[1]<5?1:x[1]<12?2:x[1]<25?3:4;return'<i title="'+x[0]+': '+x[1]+' завдань" data-level="'+l+'"></i>'}).join('')+'</div><div class="heat-legend"><span>Менше</span><i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i><span>Більше</span></div></div>')}};
- function garage3d(){hdr();nav();var color=CAR[P.eq.car]||'#6a8865';app.innerHTML='<div class="card"><button class="x" id="garage-back">← Профіль</button><p class="welcome-kicker" style="margin-top:18px">VECTOR MOTOR CLUB</p><h1>Твій гараж</h1><p>Тут зберігається авто і його образи. Завершуй теми, щоб відкривати нові деталі.</p></div><div class="garage3d-card"><div class="garage3d-label"><span>ОСОБИСТИЙ ПРОСТІР</span><b>01 / ГАРАЖ</b></div><svg class="garage3d" viewBox="0 0 720 430" role="img" aria-label="Тривимірна ілюстрація гаража з автомобілем"><defs><linearGradient id="gwall" x2="0" y2="1"><stop stop-color="#e9e7dd"/><stop offset="1" stop-color="#c9d0c8"/></linearGradient><linearGradient id="gfloor" x2="0" y2="1"><stop stop-color="#bfc8bd"/><stop offset="1" stop-color="#68736a"/></linearGradient><linearGradient id="gcar" x2="0" y2="1"><stop stop-color="#b4c6a1"/><stop offset=".5" stop-color="'+color+'"/><stop offset="1" stop-color="#344a39"/></linearGradient><linearGradient id="glass" x2="0" y2="1"><stop stop-color="#d9e7df"/><stop offset="1" stop-color="#71867d"/></linearGradient><filter id="shadow"><feGaussianBlur stdDeviation="10"/></filter></defs><path d="M55 85 360 28l305 57v205l-305 95L55 290z" fill="url(#gwall)"/><path d="M55 85 360 142l305-57-305-57z" fill="#f5f1e8"/><path d="M55 290 360 385l305-95-305-90z" fill="url(#gfloor)"/><path d="M55 85v205l305 95V142z" fill="#ffffff" opacity=".12"/><path d="M105 104 360 55l255 49-255 47z" fill="#d9dfd6"/><path d="M128 111 360 70l232 41-232 43z" fill="#9eaaa0"/><path d="M153 121 360 85l207 36-207 37z" fill="#333a3d"/><path d="M175 125 360 94l185 31-185 31z" fill="#74867a"/><path d="m90 301 270 84 270-84" fill="none" stroke="#e4e4d9" stroke-width="4" opacity=".65"/><path d="m122 309 238 73 238-73" fill="none" stroke="#f2d998" stroke-width="3" stroke-dasharray="13 14"/><ellipse cx="364" cy="295" rx="177" ry="34" fill="#26332c" opacity=".38" filter="url(#shadow)"/><g transform="translate(0 2)"><path d="m194 271 43-55q19-27 58-32l106-5q34 0 58 24l45 45 34 14q15 6 17 20l-2 27-25 12H210l-26-15v-20q0-11 10-15z" fill="url(#gcar)" stroke="#344339" stroke-width="4"/><path d="m257 216q17-21 43-24l54-3v62H225z" fill="url(#glass)" stroke="#d5dfd7" stroke-width="4"/><path d="m364 189 35-2q26 0 43 20l36 44H364z" fill="url(#glass)" stroke="#d5dfd7" stroke-width="4"/><path d="M364 189v63" stroke="#344339" stroke-width="5"/><path d="m197 272 63 5m234 0 56-5" stroke="#e5c985" stroke-width="7" stroke-linecap="round"/><path d="m190 296 51 3m294-1 36-4" stroke="#252c29" stroke-width="10"/><circle cx="268" cy="302" r="28" fill="#252a29"/><circle cx="268" cy="302" r="14" fill="#bcc4b8"/><circle cx="501" cy="302" r="28" fill="#252a29"/><circle cx="501" cy="302" r="14" fill="#bcc4b8"/><path d="m283 267 51 1" stroke="#f1e9d5" stroke-width="3" opacity=".8"/></g><path d="m82 283 34-10v36l-34 11z" fill="#e4ad63"/><path d="m608 275 30 9v30l-30-9z" fill="#e4ad63"/><g fill="#f2dfa7"><circle cx="130" cy="132" r="5"/><circle cx="590" cy="132" r="5"/></g></svg><div class="garage3d-footer"><span>КОЛЕКЦІЯ АВТО</span><strong>'+esc(P.eq.car||'c0').toUpperCase()+'</strong><span>Твій стиль змінюється разом із прогресом</span></div></div><div class="card"><h2>Відтінки кузова</h2><div class="garage-skins">'+[['c0','#e45d4f','Кораловий'],['c5','#6a8865','Оливковий'],['c2','#527aa4','Синій']].map(function(c){return'<button class="garage-skin" data-car="'+c[0]+'"><span style="display:block;background:'+c[1]+';height:25px;border-radius:8px;margin-bottom:7px"></span>'+c[2]+'</button>'}).join('')+'</div><p>Доступність відтінків визначається прогресом у завданнях.</p></div>';var b=$('garage-back');b.onclick=function(){SUB='skin';viewMe()};app.onclick=function(e){var c=e.target.closest('[data-car]');if(!c)return;P.eq.car=c.dataset.car;save();garage3d()}}
-})();
-/* Full-width annual activity calendar, neighborhood city map, and cleaner hero composition. */
-(function(){
- var oldRender=render;render=function(){oldRender();if(TAB==='city'){var art=document.querySelector('.city-art');if(art){art.innerHTML='<defs><pattern id="park" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2" fill="#78966e"/><circle cx="14" cy="13" r="2" fill="#9ab28a"/></pattern></defs><rect width="600" height="410" fill="#e8eee3"/><rect x="18" y="20" width="210" height="112" rx="24" fill="url(#park)"/><rect x="380" y="22" width="200" height="90" rx="22" fill="url(#park)"/><rect x="35" y="292" width="190" height="90" rx="22" fill="url(#park)"/><rect x="390" y="300" width="175" height="86" rx="20" fill="url(#park)"/><path d="M0 188H600M300 0V410M112 0V410M490 0V410M0 92H600M0 320H600" stroke="#b8afa0" stroke-width="50"/><path d="M0 188H600M300 0V410M112 0V410M490 0V410M0 92H600M0 320H600" stroke="#f8f5ec" stroke-width="44"/><path d="M0 188H600M300 0V410M112 0V410M490 0V410M0 92H600M0 320H410" stroke="#dfc891" stroke-width="2" stroke-dasharray="12 10"/><g fill="#d4a77d" stroke="#fffaf0" stroke-width="3"><rect x="35" y="38" width="50" height="40" rx="6"/><rect x="145" y="42" width="56" height="37" rx="6"/><rect x="408" y="40" width="48" height="38" rx="6"/><rect x="515" y="40" width="45" height="40" rx="6"/><rect x="35" y="337" width="50" height="35" rx="6"/><rect x="145" y="335" width="50" height="38" rx="6"/><rect x="420" y="338" width="48" height="36" rx="6"/><rect x="506" y="338" width="46" height="36" rx="6"/></g><g fill="#879d79"><circle cx="96" cy="110" r="13"/><circle cx="204" cy="110" r="12"/><circle cx="406" cy="110" r="12"/><circle cx="542" cy="110" r="13"/><circle cx="96" cy="302" r="12"/><circle cx="205" cy="302" r="13"/><circle cx="409" cy="302" r="13"/><circle cx="546" cy="302" r="12"/></g><g fill="#f4e7c8"><rect x="283" y="172" width="34" height="5"/><rect x="283" y="199" width="34" height="5"/><rect x="283" y="226" width="34" height="5"/><rect x="95" y="172" width="34" height="5"/><rect x="471" y="200" width="34" height="5"/></g><g><rect x="16" y="152" width="54" height="28" rx="8" fill="#d87943"/><rect x="323" y="200" width="54" height="28" rx="8" fill="#5e84a4"/><rect x="246" y="248" width="54" height="28" rx="8" fill="#668b61"/></g><g font-family="system-ui" font-size="11" font-weight="700" fill="#536d5a"><text x="60" y="145">ПАРК</text><text x="405" y="145">ЖИТЛОВИЙ КВАРТАЛ</text><text x="35" y="285">НАВЧАЛЬНИЙ ЦЕНТР</text><text x="404" y="285">ЦЕНТР МІСТА</text></g>'}}if(TAB==='home'){var car=document.querySelector('.welcome-car');if(car){car.style.transform='translate(-50%,-50%) rotate(-8deg)';car.style.left='50%';car.style.top='58%';car.style.width='140px';car.style.height='80px';car.style.display='grid';car.style.placeItems='center';var svg=car.querySelector('svg');if(svg){svg.setAttribute('width','108');svg.setAttribute('height','108')}}}};
- var oldMe=viewMe;viewMe=function(){oldMe();var grid=document.querySelector('.heatmap');if(!grid)return;var active=P.activity||{},days=[];for(var i=364;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var k=td(d),count=active[k]||0,l=count===0?0:count<5?1:count<12?2:count<25?3:4;days.push('<i title="'+k+': '+count+' завдань" data-level="'+l+'"></i>')}grid.innerHTML=days.join('');var total=document.querySelector('.activity-total');if(total)total.textContent=Object.keys(active).filter(function(k){return active[k]>0}).length+' активних днів за рік'};
-})();
+    $('spin').onclick = function () {
+      var btn = $('spin');
+      var wheel = $('wheel');
+      var index = Math.floor(Math.random() * labels.length);
+      var targetAngle = 360 - (index * 45 + 22.5);
+      var turns = 1800 + targetAngle;
+      btn.disabled = true;
+      wheel.style.transform = 'rotate(' + turns + 'deg)';
+      setTimeout(function () {
+        var reward = labels[index];
+        P.garageSkins = P.garageSkins || ['olive'];
+        if (index === 0) P.coins = (P.coins || 0) + 25;
+        else if (index === 1) P.coins = (P.coins || 0) + 50;
+        else if (index === 2) P.coins = (P.coins || 0) + 100;
+        else if (index === 3) {
+          if (P.garageSkins.indexOf('copper') < 0) P.garageSkins.push('copper');
+          else P.coins = (P.coins || 0) + 35;
+        } else if (index === 4) {
+          P.streakShield = (P.streakShield || 0) + 1;
+        } else if (index === 5) {
+          P.coins = (P.coins || 0) + 30;
+        } else if (index === 6) {
+          if (P.garageSkins.indexOf('night') < 0) P.garageSkins.push('night');
+          else P.coins = (P.coins || 0) + 35;
+        } else {
+          P.cityDecor = true;
+        }
+        P.wheelDate = td();
+        save();
+        var resBox = $('wheel-result');
+        if (resBox) {
+          resBox.innerHTML =
+            '<div class="notice-box" style="margin-top:14px">Твоя нагорода: <b>' +
+            esc(reward) +
+            '</b></div>' +
+            '<button class="btn g full" id="wheel-done">Продовжити</button>';
+          btn.remove();
+          $('wheel-done').onclick = function () {
+            $('ov').innerHTML = '';
+            render();
+          };
+        }
+      }, 4100);
+    };
+  };
 
-/* Screenshot fixes: simple road map, correctly proportioned car, visible exit for audio-sign quiz. */
-(function(){
- var r0=render;render=function(){r0();if(TAB==='city'){var art=document.querySelector('.city-art');if(art){art.innerHTML='<rect width="600" height="410" fill="#e8eee3"/><path d="M0 130H600M0 280H600M150 0V410M450 0V410" stroke="#b9b09f" stroke-width="58"/><path d="M0 130H600M0 280H600M150 0V410M450 0V410" stroke="#faf7ef" stroke-width="50"/><path d="M0 130H600M0 280H600M150 0V410M450 0V410" stroke="#dfc88f" stroke-width="2" stroke-dasharray="13 12"/><g fill="#f2e5c4"><rect x="122" y="115" width="56" height="5"/><rect x="422" y="115" width="56" height="5"/><rect x="122" y="140" width="56" height="5"/><rect x="422" y="140" width="56" height="5"/><rect x="122" y="265" width="56" height="5"/><rect x="422" y="265" width="56" height="5"/><rect x="122" y="290" width="56" height="5"/><rect x="422" y="290" width="56" height="5"/><rect x="135" y="102" width="5" height="56"/><rect x="160" y="102" width="5" height="56"/><rect x="435" y="102" width="5" height="56"/><rect x="460" y="102" width="5" height="56"/><rect x="135" y="252" width="5" height="56"/><rect x="160" y="252" width="5" height="56"/><rect x="435" y="252" width="5" height="56"/><rect x="460" y="252" width="5" height="56"/></g><g fill="#d87943"><rect x="58" y="194" width="56" height="27" rx="9"/><rect x="338" y="38" width="27" height="56" rx="9" fill="#5e84a4"/><rect x="490" y="315" width="56" height="27" rx="9" fill="#698d62"/></g><g font-family="system-ui" font-size="13" font-weight="700" fill="#536d5a"><text x="42" y="178">ВУЛИЦЯ</text><text x="305" y="375">ПЕРЕХРЕСТЯ</text></g>'}}
- if(TAB==='home'){var car=document.querySelector('.welcome-car');if(car){car.innerHTML='<svg viewBox="0 0 180 90" width="150" height="76" aria-label="Машина на дорозі"><ellipse cx="90" cy="72" rx="70" ry="10" fill="#253329" opacity=".25"/><path d="M24 56 37 35q6-11 20-13l51-4q13 0 23 10l15 19 9 5q5 3 5 10v8H20v-8q0-4 4-6z" fill="#64815e" stroke="#344b39" stroke-width="3"/><path d="M47 35q5-8 15-9l23-2v24H37zM92 24l14-1q10 0 17 8l11 17H92z" fill="#d9e8e6" stroke="#eff6ed" stroke-width="3"/><path d="M86 24v24" stroke="#344b39" stroke-width="3"/><circle cx="50" cy="66" r="11" fill="#222a25"/><circle cx="137" cy="66" r="11" fill="#222a25"/><circle cx="50" cy="66" r="5" fill="#c5cabe"/><circle cx="137" cy="66" r="5" fill="#c5cabe"/></svg>';car.style.width='160px';car.style.height='86px';car.style.transform='translate(-50%,-50%) rotate(-8deg)';car.style.left='50%';car.style.top='58%'}}};
- var a0=ask;ask=function(){a0();if(G&&G.title==='Знаки на слух'){var b=document.createElement('button');b.className='btn g audio-back';b.textContent='← Назад до навчання';b.onclick=function(){try{speechSynthesis.cancel()}catch(e){}G=null;go('learn')};app.insertBefore(b,app.firstChild)}};
-})();
+  var fcKeyHandler = null;
 
-/* Emergency learning panel, richer wheel rewards, Ukrainian network TTS fallback, warmer background. */
-(function(){
- var home0=viewHome;viewHome=function(){home0();var panel=document.createElement('section');panel.className='emergency-guide card';panel.innerHTML='<div class="guide-top"><span class="guide-icon">!</span><div><span class="welcome-kicker">КОРОТКИЙ АЛГОРИТМ</span><h2>Як діяти в екстреній ситуації</h2></div></div><div class="guide-steps"><div><b>01</b><span>Зупинись у безпечному місці та увімкни аварійну сигналізацію.</span></div><div><b>02</b><span>Оціни небезпеку й відійди від руху, вогню чи витоку.</span></div><div><b>03</b><span>Телефонуй <strong>112</strong> або напряму: 101 — рятувальники · 102 — поліція · 103 — швидка · 104 — газова служба.</span></div></div><button class="btn" id="emergency-practice">Пройти сценарій реагування →</button><p class="guide-note">Тренування навчальне. У реальній небезпеці телефонуй 112 та дотримуйся вказівок диспетчера.</p>';app.appendChild(panel);$('emergency-practice').onclick=startEm};
- /* Update wheel labels and prize handling while preserving once-a-day limit. */
- var oldShow=showWheel;showWheel=function(){oldShow();};
- var wheelSource=showWheel.toString();
- /* Override the voice helper with native speech first, Google Ukrainian speech as online fallback. */
- say=function(text){var lang=P&&P.voice||'uk-UA',voices=window.speechSynthesis? speechSynthesis.getVoices():[],voice=voices.filter(function(v){return v.lang.toLowerCase()===lang.toLowerCase()})[0];if(voice){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang=lang;u.voice=voice;u.rate=.94;speechSynthesis.speak(u);return}catch(e){}}if(lang==='uk-UA'){var audio=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=uk&q='+encodeURIComponent(String(text).slice(0,180)));audio.onerror=function(){toast('Не вдалося завантажити українське озвучення. Перевір інтернет.')};audio.play().catch(function(){toast('Дозволь відтворення звуку або перевір інтернет.')});return}toast('Установи голос обраної мови в системних налаштуваннях.')};
- /* Streak shield is a usable wheel prize: it preserves a streak across one missed day. */
- var touch0=touch;touch=function(){if(P.last&&P.last!==td()&&P.last!==yd()&&P.streakShield>0){P.streakShield--;P.last=yd();save();toast('🛡️ Захист серії використано')}touch0()};
-})();
+  function buildFlashDeck(category) {
+    var isPro = !!(typeof P !== 'undefined' && P && P.pro);
+    var freeRatio = typeof FREE_FLASH_RATIO === 'number' ? FREE_FLASH_RATIO : 0.4;
+    function capFree(arr) {
+      return isPro ? arr : arr.slice(0, Math.max(1, Math.round(arr.length * freeRatio)));
+    }
 
-/* Green/black/white identity, intersection traffic placement, and spaced-repetition flashcards. */
-(function(){
- var oldRender2=render;render=function(){oldRender2();if(TAB==='city'){var svg=document.querySelector('.city-art');if(svg){var cars=svg.querySelectorAll('rect[rx="9"]');if(cars.length>=3){cars[0].setAttribute('x','24');cars[0].setAttribute('y','116');cars[1].setAttribute('x','437');cars[1].setAttribute('y','25');cars[2].setAttribute('x','510');cars[2].setAttribute('y','266')}}}};
- var learn0=viewLearn;viewLearn=function(){learn0();var card=document.createElement('div');card.className='card flashcard-launch';card.innerHTML='<span class="fc-symbol">▤</span><div><h2>Флешкартки</h2><p>Повторюй знаки й правила короткими картками. Складні повернуться частіше.</p></div><button class="btn" id="open-flashcards">Почати повторення →</button>';app.appendChild(card);$('open-flashcards').onclick=startFlashcards};
- function startFlashcards(){var deck=LS.map(function(x,i){return{title:x[0],front:'Що важливо пам’ятати?',back:x[1],tag:x[2],id:i}}),i=0,flipped=false,known=0;var saved={};try{saved=JSON.parse(localStorage.getItem('pdr-flashcards')||'{}')}catch(e){}function draw(){var c=deck[i];app.innerHTML='<div class="flash-top"><button class="btn g" id="fc-back">← До навчання</button><span>Картка '+(i+1)+' / '+deck.length+'</span><span>Знаю: '+known+'</span></div><div class="flash-progress"><i style="width:'+((i+1)/deck.length*100)+'%"></i></div><button class="flash-card '+(flipped?'is-flipped':'')+'" id="flip-card"><span class="welcome-kicker">'+esc(c.title.toUpperCase())+'</span><b>'+esc(flipped?c.back:c.front)+'</b><small>'+(flipped?'Відповідь · натисни, щоб повернути':'Натисни картку, щоб побачити відповідь')+'</small></button><div class="flash-actions">'+(flipped?'<button class="btn g" id="fc-again">Повторити ще</button><button class="btn" id="fc-known">Знаю ✓</button>':'<button class="btn" id="fc-show">Показати відповідь</button>')+'</div><p class="flash-tip">Картки з відповіддю «Повторити ще» повертаються наприкінці набору.</p>';var flip=function(){flipped=!flipped;draw()};$('flip-card').onclick=flip;if($('fc-show'))$('fc-show').onclick=flip;if($('fc-back'))$('fc-back').onclick=function(){go('learn')};if($('fc-known'))$('fc-known').onclick=function(){known++;saved[c.id]=(saved[c.id]||0)+1;next()};if($('fc-again'))$('fc-again').onclick=function(){deck.push(deck[i]);next()}}function next(){i++;flipped=false;if(i>=deck.length){try{localStorage.setItem('pdr-flashcards',JSON.stringify(saved))}catch(e){}app.innerHTML='<div class="card res"><div class="big">'+known+'</div><h2>Повторення завершено</h2><p>Карток сьогодні засвоєно. Повтори складні теми ще раз, коли буде зручно.</p><button class="btn" id="fc-restart">Ще раз</button><button class="btn g" id="fc-home">До навчання</button></div>';if($('fc-restart'))$('fc-restart').onclick=startFlashcards;$('fc-home').onclick=function(){go('learn')};return}draw()}draw()}
+    var signsDeck = capFree(SG).map(function (s, idx) {
+      return {
+        id: 'sg-' + s[0],
+        kicker: 'ДОРОЖНІЙ ЗНАК',
+        front: 'Що означає цей дорожній знак?',
+        svg: sign(s[0]),
+        back: s[1],
+        explain: 'Запам’ятай форму, колір та дію цього знака на маршруті.',
+        cat: 'signs',
+        order: idx,
+      };
+    });
+
+    var rulesSource = capFree(TF.concat(TD, EM));
+    var rulesDeck = rulesSource.map(function (q, idx) {
+      return {
+        id: 'ru-' + idx,
+        kicker: 'ПИТАННЯ ПДР',
+        front: q[0],
+        svg: '',
+        back: q[1],
+        explain: q[5] || '',
+        cat: 'rules',
+        order: idx,
+      };
+    });
+
+    var lessonsDeck = capFree(LS).map(function (l, idx) {
+      return {
+        id: 'ls-' + idx,
+        kicker: 'КОНСПЕКТ УРОКУ',
+        front: l[0],
+        svg: '',
+        back: l[1],
+        explain: 'Коротке правило з онлайн-уроку для швидкого закріплення.',
+        cat: 'lessons',
+        order: idx,
+      };
+    });
+
+    if (category === 'signs') return sh(signsDeck, Math.random);
+    if (category === 'rules') return sh(rulesDeck, Math.random).slice(0, isPro ? 20 : 12);
+    if (category === 'lessons') return sh(lessonsDeck, Math.random);
+
+    var mixed = sh(signsDeck, Math.random)
+      .slice(0, isPro ? 8 : 4)
+      .concat(
+        sh(rulesDeck, Math.random).slice(0, isPro ? 8 : 4),
+        sh(lessonsDeck, Math.random).slice(0, isPro ? 4 : 2)
+      );
+    return sh(mixed, Math.random);
+  }
+
+  window.startFlashcards = function startFlashcards(initialCat, customDeck) {
+    setQ(1);
+    if (fcKeyHandler) {
+      window.removeEventListener('keydown', fcKeyHandler);
+      fcKeyHandler = null;
+    }
+
+    var isPro = !!(typeof P !== 'undefined' && P && P.pro);
+    var cat = initialCat || 'all';
+    var deck = customDeck ? customDeck.slice() : buildFlashDeck(cat);
+    var i = 0;
+    var flipped = false;
+    var known = 0;
+    var again = 0;
+    var animating = false;
+    var missed = [];
+    var saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem('pdr-flashcards') || '{}');
+    } catch (e) {}
+
+    var tabs = [
+      ['all', 'Усе разом'],
+      ['signs', 'Дорожні знаки'],
+      ['rules', 'Питання ПДР'],
+      ['lessons', 'Конспекти'],
+    ];
+
+    function cleanupKeys() {
+      if (fcKeyHandler) {
+        window.removeEventListener('keydown', fcKeyHandler);
+        fcKeyHandler = null;
+      }
+    }
+
+    function commitSwipe(dir) {
+      if (animating || i >= deck.length) return;
+      var card = $('swipe-card');
+      var stampYes = $('stamp-yes');
+      var stampNo = $('stamp-no');
+      if (!card) return;
+      animating = true;
+      card.classList.remove('dragging');
+      card.style.transform = '';
+      if (dir === 'right') {
+        if (stampYes) stampYes.style.opacity = '1';
+        if (stampNo) stampNo.style.opacity = '0';
+        card.classList.add('fly-right');
+        known++;
+        saved[deck[i].id] = (saved[deck[i].id] || 0) + 1;
+      } else {
+        if (stampNo) stampNo.style.opacity = '1';
+        if (stampYes) stampYes.style.opacity = '0';
+        card.classList.add('fly-left');
+        again++;
+        if (missed.indexOf(deck[i]) < 0) missed.push(deck[i]);
+        deck.push(deck[i]);
+      }
+      setTimeout(function () {
+        animating = false;
+        next();
+      }, 240);
+    }
+
+    function toggleFlip() {
+      if (animating) return;
+      var card = $('swipe-card');
+      if (!card) return;
+      flipped = !flipped;
+      card.classList.toggle('is-flipped', flipped);
+    }
+
+    function draw() {
+      var c = deck[i];
+      var pct = Math.min(100, Math.round(((i + 1) / Math.max(deck.length, 1)) * 100));
+      app.innerHTML =
+        '<div class="quiz-wrap">' +
+          '<div class="top">' +
+            '<button type="button" class="x" id="fc-back">← До навчання</button>' +
+            '<span class="num">Картка ' + (i + 1) + ' / ' + deck.length + ' · Знаю: ' + known + (again ? ' · Повтор: ' + again : '') + '</span>' +
+          '</div>' +
+          '<div class="swipe-deck-tabs">' +
+            tabs.map(function (t) {
+              return '<button type="button" class="chip' + (cat === t[0] ? ' on' : '') + '" data-fc-cat="' + t[0] + '">' + esc(t[1]) + '</button>';
+            }).join('') +
+          '</div>' +
+          (!isPro
+            ? '<div class="pro-banner-inline">' +
+                '<span>Безкоштовний режим: відкрито <b class="num">40%</b> бази флешкарток</span>' +
+                '<button type="button" class="btn sm" id="fc-go-pro">Відкрити всі 100% у PRO →</button>' +
+              '</div>'
+            : '') +
+          '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+          '<div class="swipe-stage">' +
+            (i + 1 < deck.length ? '<div class="swipe-card-under" aria-hidden="true"></div>' : '') +
+            '<div class="swipe-card' + (flipped ? ' is-flipped' : '') + '" id="swipe-card" role="button" tabindex="0" aria-label="Флешкартка: натисни щоб перевернути або свайпни ліворуч чи праворуч">' +
+              '<div class="swipe-stamp yes" id="stamp-yes">✓ ЗНАЮ</div>' +
+              '<div class="swipe-stamp no" id="stamp-no">✕ ПОВТОРИТИ</div>' +
+              '<div class="flash-3d">' +
+                '<div class="flash-face flash-front">' +
+                  '<span class="kicker">' + esc(c.kicker) + '</span>' +
+                  (c.svg ? '<div class="sign">' + c.svg + '</div>' : '') +
+                  '<b>' + esc(c.front) + '</b>' +
+                  '<small style="color:var(--muted)">Натисни, щоб побачити відповідь · свайп вліво/вправо</small>' +
+                '</div>' +
+                '<div class="flash-face flash-back">' +
+                  '<span class="kicker">ВІДПОВІДЬ</span>' +
+                  '<b>' + esc(c.back) + '</b>' +
+                  (c.explain ? '<p class="flash-explain">' + esc(c.explain) + '</p>' : '') +
+                  '<small style="color:var(--muted)">Свайп праворуч — знаю · ліворуч — повторити</small>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flash-actions">' +
+            '<button type="button" class="btn g no-btn" id="fc-again">← Не знаю</button>' +
+            '<button type="button" class="btn g" id="fc-flip">Перевернути</button>' +
+            '<button type="button" class="btn" id="fc-known">Знаю →</button>' +
+          '</div>' +
+          '<p class="lg">Свайп вліво повертає картку в кінець набору; свайп вправо зараховує як вивчену.</p>' +
+        '</div>';
+
+      $('fc-back').onclick = function () {
+        cleanupKeys();
+        go('learn');
+      };
+
+      if ($('fc-go-pro')) {
+        $('fc-go-pro').onclick = function () {
+          cleanupKeys();
+          go('pro');
+        };
+      }
+
+      var catBtns = app.querySelectorAll('[data-fc-cat]');
+      for (var k = 0; k < catBtns.length; k++) {
+        catBtns[k].onclick = function () {
+          startFlashcards(this.dataset.fcCat);
+        };
+      }
+
+      $('fc-again').onclick = function () { commitSwipe('left'); };
+      $('fc-flip').onclick = toggleFlip;
+      $('fc-known').onclick = function () { commitSwipe('right'); };
+
+      var card = $('swipe-card');
+      var stampYes = $('stamp-yes');
+      var stampNo = $('stamp-no');
+      var startX = 0;
+      var startY = 0;
+      var dx = 0;
+      var dy = 0;
+      var dragging = false;
+
+      card.addEventListener('pointerdown', function (e) {
+        if (animating || (e.button && e.button !== 0)) return;
+        startX = e.clientX;
+        startY = e.clientY;
+        dx = 0;
+        dy = 0;
+        dragging = true;
+        card.classList.add('dragging');
+        try {
+          card.setPointerCapture(e.pointerId);
+        } catch (err) {}
+      });
+
+      card.addEventListener('pointermove', function (e) {
+        if (!dragging || animating) return;
+        dx = e.clientX - startX;
+        dy = e.clientY - startY;
+        if (Math.abs(dx) > 6) {
+          card.style.transform = 'translate3d(' + dx.toFixed(1) + 'px, ' + (dy * 0.22).toFixed(1) + 'px, 0) rotate(' + (dx * 0.052).toFixed(2) + 'deg)';
+          if (stampYes) stampYes.style.opacity = dx > 0 ? Math.min(1, dx / 90).toFixed(2) : '0';
+          if (stampNo) stampNo.style.opacity = dx < 0 ? Math.min(1, -dx / 90).toFixed(2) : '0';
+        }
+      });
+
+      function onPointerEnd(e) {
+        if (!dragging) return;
+        dragging = false;
+        card.classList.remove('dragging');
+        try {
+          if (card.hasPointerCapture && card.hasPointerCapture(e.pointerId)) {
+            card.releasePointerCapture(e.pointerId);
+          }
+        } catch (err) {}
+        if (e.type !== 'pointercancel' && Math.hypot(dx, dy) < 8) {
+          card.style.transform = '';
+          if (stampYes) stampYes.style.opacity = '0';
+          if (stampNo) stampNo.style.opacity = '0';
+          toggleFlip();
+          return;
+        }
+        if (e.type !== 'pointercancel' && dx >= 85) {
+          commitSwipe('right');
+          return;
+        }
+        if (e.type !== 'pointercancel' && dx <= -85) {
+          commitSwipe('left');
+          return;
+        }
+        card.style.transform = '';
+        if (stampYes) stampYes.style.opacity = '0';
+        if (stampNo) stampNo.style.opacity = '0';
+      }
+
+      card.addEventListener('pointerup', onPointerEnd);
+      card.addEventListener('pointercancel', onPointerEnd);
+    }
+
+    function next() {
+      i++;
+      flipped = false;
+      try {
+        localStorage.setItem('pdr-flashcards', JSON.stringify(saved));
+      } catch (e) {}
+      if (i >= deck.length) {
+        cleanupKeys();
+        app.innerHTML =
+          '<div class="quiz-wrap">' +
+            '<div class="card res">' +
+              '<div class="big">' + known + '</div>' +
+              '<h2 style="margin-top:8px">Серію завершено</h2>' +
+              '<p>Засвоєно карток: <b class="num">' + known + '</b>' + (again ? ' · Повторних свайпів: <b class="num">' + again + '</b>' : '') + '.</p>' +
+              '<div class="hero-actions" style="justify-content:center">' +
+                (!isPro ? '<button type="button" class="btn" id="fc-pro-end">Відкрити 100% у PRO →</button>' : '') +
+                (missed.length ? '<button type="button" class="btn' + (!isPro ? ' g' : '') + '" id="fc-retry-missed">Повторити складні (' + missed.length + ')</button>' : '') +
+                '<button type="button" class="btn' + (missed.length || !isPro ? ' g' : '') + '" id="fc-restart">Нова серія</button>' +
+                '<button type="button" class="btn g" id="fc-home">До навчання</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        if ($('fc-pro-end')) {
+          $('fc-pro-end').onclick = function () {
+            go('pro');
+          };
+        }
+        if ($('fc-retry-missed')) {
+          $('fc-retry-missed').onclick = function () {
+            startFlashcards(cat, sh(missed, Math.random));
+          };
+        }
+        if ($('fc-restart')) {
+          $('fc-restart').onclick = function () {
+            startFlashcards(cat);
+          };
+        }
+        if ($('fc-home')) {
+          $('fc-home').onclick = function () {
+            go('learn');
+          };
+        }
+        return;
+      }
+      draw();
+    }
+
+    fcKeyHandler = function (e) {
+      if (!$('swipe-card')) {
+        cleanupKeys();
+        return;
+      }
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        commitSwipe('right');
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        commitSwipe('left');
+      } else if ((e.key === ' ' || e.key === 'Enter') && document.activeElement && document.activeElement.tagName !== 'BUTTON') {
+        e.preventDefault();
+        toggleFlip();
+      }
+    };
+    window.addEventListener('keydown', fcKeyHandler);
+
+    draw();
+  };
+
+  window.renderPlanTab = function renderPlanTab(container) {
+    var p = P.plan || (P.plan = { minutes: 40, days: [0, 1, 2, 3, 4], exam: '' });
+    var ds = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+    var pct = Math.round((Object.keys(P.done || {}).length / ST.length) * 100);
+    container.innerHTML =
+      '<div class="bento-grid">' +
+        '<div class="bento-card span-8">' +
+          '<div class="kicker">ОСОБИСТИЙ РОЗКЛАД</div>' +
+          '<h2>Мій план навчання</h2>' +
+          '<p>Невеликі регулярні заняття допоможуть спокійно підготуватися до теорії.</p>' +
+          '<div class="card-head" style="margin-top:16px">' +
+            '<span>Час на день</span>' +
+            '<b class="num" id="mins">' + p.minutes + ' хв</b>' +
+          '</div>' +
+          '<input id="minutes" type="range" min="20" max="90" step="10" value="' + p.minutes + '">' +
+          '<div class="meta-line" style="justify-content:space-between"><span>20 хв</span><span>90 хв</span></div>' +
+          '<div style="margin-top:18px;font-weight:600;font-size:0.9rem">Дні для навчання</div>' +
+          '<div class="plan-days">' +
+            ds
+              .map(function (d, idx) {
+                return (
+                  '<button type="button" data-day="' +
+                  idx +
+                  '" class="' +
+                  ((p.days || []).indexOf(idx) >= 0 ? 'on' : '') +
+                  '">' +
+                  d +
+                  '</button>'
+                );
+              })
+              .join('') +
+          '</div>' +
+          '<label class="setting-label">Дата іспиту або особиста ціль' +
+            '<input id="exam-date" type="date" value="' + esc(p.exam || '') + '">' +
+          '</label>' +
+          '<button class="btn" id="plan-save">Зберегти план</button>' +
+        '</div>' +
+        '<div class="bento-card span-4">' +
+          '<div class="kicker">ГОТОВНІСТЬ</div>' +
+          '<h2>Пройдені етапи</h2>' +
+          '<div class="big" style="margin:14px 0 8px">' + pct + '%</div>' +
+          '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+          '<p class="num">' + Object.keys(P.done || {}).length + ' з ' + ST.length + ' етапів пройдено</p>' +
+        '</div>' +
+      '</div>';
+
+    $('minutes').oninput = function () {
+      $('mins').textContent = this.value + ' хв';
+    };
+    container.onclick = function (e) {
+      var d = e.target.closest('[data-day]');
+      if (d) {
+        var k = +d.dataset.day;
+        var idx = p.days.indexOf(k);
+        if (idx < 0) p.days.push(k);
+        else p.days.splice(idx, 1);
+        renderPlanTab(container);
+        return;
+      }
+      if (e.target.id === 'plan-save') {
+        p.minutes = +$('minutes').value;
+        p.exam = $('exam-date').value;
+        save();
+        toast('План збережено');
+      }
+    };
+  };
 })();
-/* Complete key UI translations and provide a visible voice preview and reliable Ukrainian fallback. */
-(function(){
- var en=[['Образ','Character'],['Статистика','Statistics'],['Налаштування','Settings'],['Гараж','Garage'],['План','Study plan'],['Мова інтерфейсу','Interface language'],['Мова озвучення','Voice language'],['Автоозвучення питань','Read questions aloud'],['увімк.','on'],['вимк.','off'],['не активний','inactive'],['активний','active'],['Сайт ЯВодій','ЯВодій website'],['Гостьовий режим · прогрес зберігається в цьому браузері','Guest mode · progress is saved in this browser'],['Вітаємо на шляху до впевненого керма','Welcome on your road to confident driving'],['Короткі тренування, зрозумілий прогрес і практика правил у власному темпі.','Short practice, clear progress, and learn at your own pace.'],['Головні убори','Headwear'],['Одяг','Clothes'],['Окуляри','Glasses'],['Авто','Car'],['Мої досягнення','My achievements'],['Розумний аналіз помилок','Smart mistake analysis'],['Останні помилки','Recent mistakes'],['Мої теми','My topics'],['Рейтинг (ELO)','Rating (ELO)'],['Дні поспіль','Day streak'],['Твоя активність','Your activity'],['Кожен квадрат — день, коли ти розв’язував завдання. Більше практики — насиченіший зелений.','Each square is a day you practiced. More practice means a deeper green.'],['Знаю:','Known:'],['Картка','Card'],['Повторити ще','Review again'],['Знаю ✓','Got it ✓']];
- var pl=[['Образ','Wygląd'],['Статистика','Statystyki'],['Налаштування','Ustawienia'],['Гараж','Garaż'],['План','Plan nauki'],['Мова інтерфейсу','Język interfejsu'],['Мова озвучення','Język lektora'],['Автоозвучення питань','Czytaj pytania na głos'],['увімк.','wł.'],['вимк.','wył.'],['не активний','nieaktywne'],['активний','aktywne'],['Сайт ЯВодій','Strona ЯВодій'],['Гостьовий режим · прогрес зберігається в цьому браузері','Tryb gościa · postęp zapisuje się w tej przeglądarce'],['Вітаємо на шляху до впевненого керма','Witamy na drodze do pewnej jazdy'],['Короткі тренування, зрозумілий прогрес і практика правил у власному темпі.','Krótki trening, jasne postępy i nauka we własnym tempie.'],['Головні убори','Nakrycia głowy'],['Одяг','Ubrania'],['Окуляри','Okulary'],['Авто','Auto'],['Мої досягнення','Moje osiągnięcia'],['Розумний аналіз помилок','Analiza błędów'],['Останні помилки','Ostatnie błędy'],['Мої теми','Moje tematy'],['Рейтинг (ELO)','Ranking (ELO)'],['Дні поспіль','Dni z rzędu'],['Твоя активність','Twoja aktywność'],['Кожен квадрат — день, коли ти розв’язував завдання. Більше практики — насиченіший зелений.','Każdy kwadrat to dzień ćwiczeń. Więcej nauki oznacza intensywniejszą zieleń.'],['Знаю:','Znam:'],['Картка','Karta'],['Повторити ще','Powtórz'],['Знаю ✓','Umiem ✓']];
- UI_EN.push.apply(UI_EN,en);UI_PL.push.apply(UI_PL,pl);
- var oldMe2=viewMe;viewMe=function(){oldMe2();var voice=$('voice');if(voice&&!$('voice-preview')){var b=document.createElement('button');b.id='voice-preview';b.className='btn g';b.textContent='🔊 Перевірити озвучення';voice.parentNode.insertBefore(b,voice.nextSibling);b.onclick=function(){say('Перевірка озвучення. Знак «Дати дорогу». На перехресті зупинись і пропусти транспорт.')}}};
- say=function(text){var lang=P&&P.voice||'uk-UA',voices=window.speechSynthesis?speechSynthesis.getVoices():[],voice=voices.filter(function(v){return v.lang.toLowerCase()===lang.toLowerCase()})[0];if(voice){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang=lang;u.voice=voice;u.rate=.94;speechSynthesis.speak(u);return}catch(e){}}if(lang!=='uk-UA'){toast('Для цієї мови немає встановленого голосу.');return}var chunks=String(text).match(/[^.!?;]+[.!?;]*/g)||[String(text)],queue=[],buf='';chunks.forEach(function(s){if((buf+s).length>170&&buf){queue.push(buf);buf=''}buf+=s});if(buf)queue.push(buf);function play(i){if(i>=queue.length)return;var a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=uk&q='+encodeURIComponent(queue[i]));a.onended=function(){play(i+1)};a.onerror=function(){toast('Не вдалося відтворити український голос. Перевір інтернет.')} ;a.play().catch(function(){toast('Натисни кнопку озвучення або перевір інтернет.')})}play(0)};
-})();
-/* Stable enhancements applied on every tab render; true WebGL garage scene. */
-(function(){
- var oldViewMe=viewMe;viewMe=function(){oldViewMe();if(SUB==='garage'){var svg=document.querySelector('svg.garage3d');if(svg){var mount=document.createElement('div');mount.id='garage-webgl';mount.className='garage-webgl';mount.setAttribute('role','img');mount.setAttribute('aria-label','3D гараж з автомобілем');svg.replaceWith(mount);setTimeout(startGarageWebGL,0)}}};
- function startGarageWebGL(){var host=$('garage-webgl');if(!host||!window.THREE)return;var scene=new THREE.Scene();scene.background=new THREE.Color(0xe7eee8);scene.fog=new THREE.Fog(0xe7eee8,18,42);var camera=new THREE.PerspectiveCamera(38,host.clientWidth/Math.max(host.clientHeight,1),.1,100);camera.position.set(8,6,10);camera.lookAt(0,1,0);var renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;if(renderer.outputColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight(0xf3fff7,0x667166,2));var sun=new THREE.DirectionalLight(0xfff0d2,3);sun.position.set(-4,9,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);var floor=new THREE.Mesh(new THREE.PlaneGeometry(22,22),new THREE.MeshStandardMaterial({color:0x747e76,roughness:.86}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);var wallMat=new THREE.MeshStandardMaterial({color:0xd8e1d9,roughness:.9}),back=new THREE.Mesh(new THREE.BoxGeometry(16,8,.25),wallMat);back.position.set(0,4,-5);back.receiveShadow=true;scene.add(back);var side=new THREE.Mesh(new THREE.BoxGeometry(.25,8,10),new THREE.MeshStandardMaterial({color:0xc4d0c6}));side.position.set(-8,4,0);scene.add(side);var trim=new THREE.Mesh(new THREE.BoxGeometry(8,4,.18),new THREE.MeshStandardMaterial({color:0x68766b,roughness:.75}));trim.position.set(0,2.5,-4.82);scene.add(trim);for(var i=0;i<5;i++){var stripe=new THREE.Mesh(new THREE.BoxGeometry(7.7,.045,.04),new THREE.MeshStandardMaterial({color:0xcbd5cc}));stripe.position.set(0,.9+i*.72,-4.7);scene.add(stripe)}var lamp=new THREE.Mesh(new THREE.BoxGeometry(3,.08,.5),new THREE.MeshStandardMaterial({color:0xfff0c4,emissive:0xffe0a0,emissiveIntensity:1.2}));lamp.position.set(0,6.8,0);scene.add(lamp);var car=new THREE.Group();scene.add(car);var paint=new THREE.MeshStandardMaterial({color:({c0:0xe45d4f,c1:0xe8bd4b,c2:0x527aa4,c3:0x26a99a,c4:0xc6a65b,c5:0x64815e}[P.eq.car]||0x64815e),metalness:.55,roughness:.27});function box(w,h,d,mat,x,y,z,r){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;if(r)m.rotation.z=r;car.add(m);return m}var body=box(2.2,.65,4.4,paint,0,.85,0);body.geometry=(()=>{var g=new THREE.BoxGeometry(2.15,.68,4.2);return g})();var cabin=box(1.75,.72,2.1,new THREE.MeshStandardMaterial({color:0xb8d2d1,metalness:.18,roughness:.2,transparent:true,opacity:.88}),0,1.48,-.15);var hood=box(2.05,.22,1.25,paint,0,1.15,1.36);var roof=box(1.62,.12,1.55,paint,0,1.88,-.16);var tireMat=new THREE.MeshStandardMaterial({color:0x202623,roughness:.88}),rimMat=new THREE.MeshStandardMaterial({color:0xd9dfd9,metalness:.8,roughness:.22});[[-1.12,.65,-1.35],[1.12,.65,-1.35],[-1.12,.65,1.35],[1.12,.65,1.35]].forEach(function(p){var wh=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.25,24),tireMat);wh.rotation.z=Math.PI/2;wh.position.set(p[0],p[1],p[2]);wh.castShadow=true;car.add(wh);var rim=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.27,16),rimMat);rim.rotation.z=Math.PI/2;rim.position.copy(wh.position);car.add(rim)});var glass=new THREE.MeshStandardMaterial({color:0xfff4d0,emissive:0xffd27b,emissiveIntensity:.5});box(.42,.16,.05,glass,-.72,.94,2.12);box(.42,.16,.05,glass,.72,.94,2.12);car.position.set(0,0,.4);var clock=new THREE.Clock(),rafId;function loop(){rafId=requestAnimationFrame(loop);car.rotation.y=Math.sin(clock.elapsedTime*.35)*.035;renderer.render(scene,camera)}loop();var ro=new ResizeObserver(function(){if(!host.clientWidth)return;camera.aspect=host.clientWidth/Math.max(host.clientHeight,1);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)});ro.observe(host);host._cleanup=function(){cancelAnimationFrame(rafId);ro.disconnect();renderer.dispose()}}
- var oldGo=go;go=function(t){var h=$('garage-webgl');if(h&&h._cleanup)h._cleanup();oldGo(t)};
- var oldMap=viewMap;viewMap=function(){oldMap();if(!$('district-illustration'))app.insertAdjacentHTML('beforeend','<div class="card district-scene-card"><div class="welcome-kicker">МІСТО ТВОГО ПРОГРЕСУ</div><h2>Вулиці та райони</h2><p>Їдь до наступного перехрестя, відкриваючи теми.</p><svg id="district-illustration" viewBox="0 0 720 240" role="img" aria-label="Вулиця міста з перехрестям, будинками і деревами"><rect width="720" height="240" rx="18" fill="#e8f0e8"/><path d="M0 124H720M360 0V240" stroke="#3e4942" stroke-width="62"/><path d="M0 124H720M360 0V240" stroke="#f2f2dc" stroke-width="3" stroke-dasharray="16 13"/><g fill="#fbfdfb" stroke="#cdd8ce" stroke-width="4"><rect x="28" y="22" width="98" height="62" rx="8"/><rect x="156" y="24" width="120" height="65" rx="8"/><rect x="430" y="20" width="114" height="67" rx="8"/><rect x="575" y="22" width="112" height="65" rx="8"/><rect x="26" y="158" width="114" height="58" rx="8"/><rect x="170" y="158" width="112" height="58" rx="8"/><rect x="432" y="158" width="106" height="58" rx="8"/><rect x="572" y="158" width="114" height="58" rx="8"/></g><g fill="#438257"><circle cx="80" cy="101" r="11"/><circle cx="216" cy="102" r="11"/><circle cx="500" cy="103" r="11"/><circle cx="628" cy="104" r="11"/></g><g fill="#d8e8d7"><rect x="333" y="92" width="54" height="8"/><rect x="333" y="148" width="54" height="8"/><rect x="318" y="108" width="8" height="32"/><rect x="394" y="108" width="8" height="32"/></g></svg></div>')};
-})();
-(function(){var prior=render;render=function(){prior();nav();localizeUI()}})();
