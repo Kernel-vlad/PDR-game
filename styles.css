@@ -2039,3 +2039,73 @@ details.ls.ls-locked summary {
 }
 
 .p3d-fail{padding:28px;text-align:center;color:var(--muted)}.p3d-fail p{margin:0 0 12px}
+
+/* ---------- Phone and small tablet layout ---------- */
+@media (max-width: 819px) {
+  html, body { min-width: 320px; }
+  .topbar { padding: calc(7px + env(safe-area-inset-top, 0px)) 12px 7px; }
+  .topbar-inner { gap: 8px; }
+  .top-actions { gap: 6px; }
+  .brand-mark { font-size: 1.08rem; }
+  .icon-btn { width: 38px; height: 38px; }
+  .profile-btn { gap: 6px; padding-right: 8px; font-size: .75rem; }
+  .pro-nav-btn { min-height: 38px; }
+  #app { padding: 14px 12px calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .bento-grid { gap: 12px; }
+  .bento-card, .card { padding: 16px; border-radius: 18px; }
+  .bento-shell { min-width: 0; }
+  .hero-bento { gap: 14px; }
+  .hero-actions { gap: 8px; margin-top: 14px; }
+  .hero-actions .btn, .hero-actions > button { min-height: 44px; }
+  .mobile-dock { left: 8px; right: 8px; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); padding: 5px; border-radius: 16px; }
+  .mobile-dock button { min-width: 0; min-height: 48px; font-size: 10px; }
+  .mobile-dock .nav-svg { width: 19px; height: 19px; }
+  .subscription-grid { grid-template-columns: 1fr; }
+  .quiz-wrap { width: 100%; }
+  .top { align-items: flex-start; flex-wrap: wrap; }
+  .sign svg { width: min(132px, 36vw); height: auto; aspect-ratio: 1; }
+  .opt { padding: 13px 14px; font-size: .94rem; }
+  .ig { grid-template-columns: 1fr; }
+  .flash-actions { grid-template-columns: 1fr 1fr; }
+  .flash-actions > :nth-child(2) { grid-column: 1 / -1; grid-row: 1; }
+  .resource-card { padding: 16px; }
+  .duel-join input { flex: 1 1 90px; width: auto; }
+}
+
+@media (max-width: 520px) {
+  html, body { font-size: 14px; }
+  h1 { font-size: clamp(1.55rem, 7vw, 2rem); }
+  h2 { font-size: 1.08rem; }
+  .topbar-inner { flex-wrap: wrap; }
+  .brand-mark { margin-right: auto; }
+  .profile-btn { height: 36px; padding: 3px 7px 3px 4px; }
+  .profile-btn img, .profile-btn .avatar { width: 27px; height: 27px; }
+  .pro-nav-btn { padding: 0 8px; font-size: .72rem; }
+  #app { padding: 12px 10px calc(92px + env(safe-area-inset-bottom, 0px)); }
+  .bento-grid { gap: 10px; }
+  .bento-card, .card { padding: 14px; border-radius: 16px; }
+  .hero-bento { grid-template-columns: minmax(0, 1fr); }
+  .driver-showcase { max-width: 100%; padding: 16px 12px; }
+  .hero-actions { display: grid; grid-template-columns: 1fr; }
+  .hero-actions .btn, .hero-actions > button { width: 100%; }
+  .mobile-dock button { font-size: 9px; }
+  .mobile-dock button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .subscription-card { padding: 15px; }
+  .duel-room-card { padding: 13px; }
+  .duel-room-code { font-size: 1.7rem; }
+  input, textarea, select { font-size: 16px; }
+  .sign { padding: 8px 0; }
+  .ig .opt { min-height: 48px; }
+  .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .table-wrap, .scroll-table { max-width: 100%; overflow-x: auto; }
+  .bg-flanks { opacity: .55; }
+}
+
+@media (max-width: 360px) {
+  .top-actions { gap: 4px; }
+  .brand-mark { font-size: 1rem; }
+  .pro-nav-btn { max-width: 82px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .profile-btn { font-size: .68rem; }
+  .mobile-dock { left: 5px; right: 5px; }
+  .mobile-dock button { padding-left: 0; padding-right: 0; }
+}
