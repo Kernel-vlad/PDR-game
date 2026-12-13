@@ -8,6 +8,46 @@ function esc(s) {
   });
 }
 
+function renderAiText(value) {
+  var text = String(value || '')
+    .replace(/&#x20;|&nbsp;/gi, ' ')
+    .replace(/\\[ \t]*\r?\n/g, '\n')
+    .replace(/\\([\\`*_{}\[\]()#+.!|>~-])/g, '$1')
+    .replace(/\r\n?/g, '\n');
+  var lines = text.split('\n');
+  var html = [];
+  var list = '';
+
+  function closeList() {
+    if (list) { html.push(list === 'ol' ? '</ol>' : '</ul>'); list = ''; }
+  }
+  function inline(s) {
+    return esc(s)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, '$1<em>$2</em>');
+  }
+
+  lines.forEach(function (line) {
+    var t = line.trim();
+    var heading = t.match(/^(#{1,3})\s+(.+)$/);
+    var bullet = t.match(/^[-*+]\s+(.+)$/);
+    var numbered = t.match(/^\d+[.)]\s+(.+)$/);
+    if (!t) { closeList(); return; }
+    if (/^(---+|___+|\*\*\*+)$/.test(t)) { closeList(); html.push('<hr>'); return; }
+    if (heading) { closeList(); var level = heading[1].length + 1; html.push('<h' + level + '>' + inline(heading[2]) + '</h' + level + '>'); return; }
+    if (bullet || numbered) {
+      var kind = bullet ? 'ul' : 'ol';
+      if (list !== kind) { closeList(); list = kind; html.push('<' + kind + '>'); }
+      html.push('<li>' + inline((bullet || numbered)[1]) + '</li>');
+      return;
+    }
+    closeList(); html.push('<p>' + inline(t) + '</p>');
+  });
+  closeList();
+  return html.join('');
+}
+
 function mkR(s) {
   var h = 1779033703;
   for (var i = 0; i < s.length; i++) {
@@ -975,7 +1015,7 @@ async function aiAsk(question, box, context) {
     });
     P.ai.n++;
     save();
-    box.textContent = r.response.text() + '\n\nПеревіряй деталі за текстом ПДР (zakon.rada.gov.ua).';
+    box.innerHTML = renderAiText(r.response.text()) + '<p class="ai-source-note">Перевіряй деталі за текстом ПДР: <a href="https://zakon.rada.gov.ua/laws/show/1306-2001-%D0%BF#Text" target="_blank" rel="noopener noreferrer">zakon.rada.gov.ua</a>.</p>';
   } catch (e) {
     console.error('Firebase AI Logic: помилка відповіді ШІ-інструктора', e);
     var detail = e && (e.message || e.code) ? (e.code ? e.code + ': ' : '') + (e.message || '') : 'невідома помилка';
