@@ -2109,3 +2109,26 @@ details.ls.ls-locked summary {
   .mobile-dock { left: 5px; right: 5px; }
   .mobile-dock button { padding-left: 0; padding-right: 0; }
 }
+
+/* ---------- Gentle screen and control transitions ---------- */
+html { scroll-behavior: smooth; }
+.screen-enter > * {
+  animation: screenEnter .28s cubic-bezier(.2, .75, .25, 1) both;
+}
+@keyframes screenEnter {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+button, .chip, .pop-tile, .resource-card, .subscription-card, summary {
+  -webkit-tap-highlight-color: transparent;
+}
+button:not(:disabled) { transition: transform .18s var(--ease), filter .18s ease, background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease; }
+button:not(:disabled):active { transform: scale(.98); }
+input, textarea, select {
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}

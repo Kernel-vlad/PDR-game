@@ -1324,6 +1324,7 @@ function animateEmergeCards() {
 
 function render() {
   app.onclick = null;
+  app.classList.remove('screen-enter');
   setQ(0);
   hdr();
   nav();
@@ -1337,6 +1338,7 @@ function render() {
     pro: viewPro,
   };
   (routes[TAB] || viewHome)();
+  app.classList.add('screen-enter');
   animateEmergeCards();
   localizeUI();
 }
