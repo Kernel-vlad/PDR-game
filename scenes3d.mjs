@@ -753,6 +753,13 @@ export function buildCar(skinId = 'c0', paintOverride = null, { spoiler = false 
     tire.rotation.z = Math.PI / 2;
     tire.castShadow = true;
     wGroup.add(tire);
+    const sidewallMat = new THREE.MeshStandardMaterial({ color: 0x252927, roughness: 0.82, metalness: 0.02 });
+    [-1, 1].forEach((edge) => {
+      const sidewall = new THREE.Mesh(new THREE.TorusGeometry(wheelRadius * 0.91, 0.012, 6, 24), sidewallMat);
+      sidewall.rotation.y = Math.PI / 2;
+      sidewall.position.x = edge * 0.083;
+      wGroup.add(sidewall);
+    });
 
     // Brake rotor & caliper inside wheel
     const rotor = new THREE.Mesh(
@@ -2559,7 +2566,7 @@ export function mountCity3D(host, { districts = [], openCount = 0, proCount = 0,
   tTopCrowns.computeBoundingSphere();
   scene.add(tTrunks, tLowCrowns, tTopCrowns);
 
-  // Live Multi-Part Stylized Traffic (6 cars + 2 city buses) on continuous avenue loops
+  // One-way boulevard flow keeps traffic on a single legal lane and prevents head-on overlap.
   const trafficColors = [0xd93829, 0x1d5ed6, 0xf4b400, 0x06b6d4, 0x3b7a57, 0xea580c, 0x2563eb, 0x16a34a];
   const traffic = [];
   function sampleAvenueLoop(uRaw, laneOffset) {
@@ -2580,10 +2587,10 @@ export function mountCity3D(host, { districts = [], openCount = 0, proCount = 0,
     scene.add(carModel);
     traffic.push({
       mesh: carModel,
-      mode: i < 2 ? 'roundabout' : 'perimeter',
-      phase: i < 2 ? i * Math.PI : ((i - 2) / 6),
-      speed: i < 2 ? 0.65 : isBus ? 0.042 : (i % 2 === 0 ? 0.058 : -0.054),
-      lane: i % 2 === 0 ? 0.84 : -0.84,
+      mode: 'perimeter',
+      phase: i / 8,
+      speed: 0.036,
+      lane: 0.84,
     });
   }
 
@@ -2704,17 +2711,10 @@ export function mountCity3D(host, { districts = [], openCount = 0, proCount = 0,
 
     for (let i = 0; i < traffic.length; i++) {
       const tr = traffic[i];
-      if (tr.mode === 'roundabout') {
-        const ang = elapsed * tr.speed + tr.phase;
-        const r = 6.1;
-        tr.mesh.position.set(Math.cos(ang) * r, 0.04, Math.sin(ang) * r);
-        tr.mesh.rotation.y = -ang;
-      } else {
-        const u = elapsed * tr.speed + tr.phase;
-        const pos = sampleAvenueLoop(u, tr.lane);
-        tr.mesh.position.set(pos.x, 0.036, pos.z);
-        tr.mesh.rotation.y = tr.speed >= 0 ? pos.yaw : pos.yaw + Math.PI;
-      }
+      const u = elapsed * tr.speed + tr.phase;
+      const pos = sampleAvenueLoop(u, tr.lane);
+      tr.mesh.position.set(pos.x, 0.036, pos.z);
+      tr.mesh.rotation.y = pos.yaw;
     }
 
     if (focusTarget && focusCamPos) {

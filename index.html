@@ -12,14 +12,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Onest:wght@600;700;800&display=swap" rel="stylesheet">
-<script type="importmap">
-{
-  "imports": {
-    "three": "/vendor/three/build/three.module.js",
-    "three/addons/": "/vendor/three/examples/jsm/"
-  }
-}
+<script>
+(function(){
+  var local='/vendor/three/build/three.module.js',base='https://cdn.jsdelivr.net/npm/three@0.187.0/';
+  try{var x=new XMLHttpRequest();x.open('HEAD',local,false);x.send();
+    if(x.status>=200&&x.status<300&&/javascript/i.test(x.getResponseHeader('content-type')||''))base='/vendor/three/';}catch(e){}
+  document.write('<script type="importmap">'+JSON.stringify({imports:{'three':base+'build/three.module.js','three/addons/':base+'examples/jsm/'}})+'<\/script>');
+  window.addEventListener('error',function(e){if(/scenes3d|three/i.test((e.filename||'')+(e.message||'')))window.PDR3D_ERR=e.message||'помилка запуску';});
+})();
 </script>
+<script src="./firebase-config.js"></script>
+<script type="module" src="./firebase-ai.mjs"></script>
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -117,7 +120,7 @@
 <nav id="nav" class="mobile-dock" aria-label="Мобільна навігація"></nav>
 <div id="ts" role="status" aria-live="polite"></div>
 <div id="ov"></div>
-<script type="module" src="./scenes3d.mjs"></script>
+<script type="module" src="./scenes3d.mjs" onerror="window.PDR3D_ERR='не завантажились three.js або scenes3d.mjs (перевір, що сервер віддає /vendor/three, або доступ до cdn.jsdelivr.net)'"></script>
 <script src="./app.js"></script>
 <script src="./extras.js"></script>
 </body>

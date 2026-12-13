@@ -78,15 +78,15 @@ function si(t) {
     kids: '<polygon points="60,6 114,106 6,106" fill="#d62020"/><polygon points="60,26 96,94 24,94" fill="#fff"/><circle cx="50" cy="58" r="6" fill="#111"/><circle cx="72" cy="62" r="5" fill="#111"/><path d="M50 64V82M50 72L42 80M50 72L58 76M72 67V82M72 76L66 80M72 76L78 80" stroke="#111" stroke-width="4" fill="none"/>',
     roundabout: '<circle cx="60" cy="60" r="54" fill="#1d4fb8" stroke="#fff" stroke-width="3"/><path d="M44 31a25 25 0 0 1 37 12l-8 5 20 5-3-20-7 6a34 34 0 0 0-49-17zM79 72a25 25 0 0 1-37-12l8-5-20-5 3 20 7-6a34 34 0 0 0 49 17z" fill="#fff"/>',
     deadend: '<rect x="6" y="6" width="108" height="108" rx="10" fill="#1d4fb8"/><rect x="54" y="48" width="12" height="58" fill="#fff"/><rect x="28" y="30" width="64" height="14" fill="#d62020"/>',
-    noovertake: '<circle cx="60" cy="60" r="54" fill="#d62020"/><circle cx="60" cy="60" r="42" fill="#fff"/><rect x="34" y="44" width="22" height="42" rx="6" fill="#d62020"/><rect x="64" y="44" width="22" height="42" rx="6" fill="#111"/>',
-    rail: '<polygon points="60,5 114,60 60,115 6,60" fill="#fff" stroke="#222" stroke-width="4"/><path d="M35 84L49 46h12l14 38M41 70h38M45 58h30" fill="none" stroke="#222" stroke-width="6"/><path d="M32 43l56 14" stroke="#d32624" stroke-width="8"/>',
+    noovertake: '<circle cx="60" cy="60" r="55" fill="#d62020"/><circle cx="60" cy="60" r="43" fill="#fff"/><g stroke="#14191c" stroke-width="2.5" stroke-linejoin="round"><path d="M21 61l4-12q2-5 8-5h15q5 0 9 5l5 6h3q4 0 5 5v8H22z" fill="#b92323"/><path d="M30 49h16q4 0 7 5H27z" fill="#f5f7f8"/><circle cx="33" cy="68" r="4" fill="#202326"/><circle cx="56" cy="68" r="4" fill="#202326"/><path d="M58 61l4-12q2-5 8-5h15q5 0 9 5l5 6h3q4 0 5 5v8H59z" fill="#30383c"/><path d="M67 49h16q4 0 7 5H64z" fill="#dbe8ef"/><circle cx="71" cy="68" r="4" fill="#202326"/><circle cx="94" cy="68" r="4" fill="#202326"/></g>',
+    rail: '<polygon points="60,5 114,108 6,108" fill="#fff" stroke="#d62020" stroke-width="9" stroke-linejoin="round"/><path d="M39 84V60q0-20 21-20t21 20v24M34 84h52M48 57h24M51 49h18M44 84l-5 9m19-9v9m19-9 5 9" fill="none" stroke="#1c2328" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="55" y="55" width="10" height="13" rx="2" fill="#1c2328"/><circle cx="48" cy="72" r="2.8" fill="#d62020"/><circle cx="72" cy="72" r="2.8" fill="#d62020"/>',
     endlimit: '<circle cx="60" cy="60" r="54" fill="#fff" stroke="#333" stroke-width="5"/><text x="60" y="72" text-anchor="middle" font-size="36" font-weight="800" fill="#222">50</text><path d="M24 96L96 24" stroke="#d32624" stroke-width="8"/>',
-    overtake: '<circle cx="60" cy="60" r="54" fill="#fff" stroke="#d32624" stroke-width="9"/><circle cx="46" cy="57" r="17" fill="#d32624"/><circle cx="74" cy="57" r="17" fill="#222"/><path d="M29 82h60" stroke="#222" stroke-width="5"/>',
+    overtake: '<circle cx="60" cy="60" r="55" fill="#d62020"/><circle cx="60" cy="60" r="43" fill="#fff"/><g stroke="#14191c" stroke-width="2.5" stroke-linejoin="round"><path d="M21 61l4-12q2-5 8-5h15q5 0 9 5l5 6h3q4 0 5 5v8H22z" fill="#b92323"/><path d="M30 49h16q4 0 7 5H27z" fill="#f5f7f8"/><circle cx="33" cy="68" r="4" fill="#202326"/><circle cx="56" cy="68" r="4" fill="#202326"/><path d="M58 61l4-12q2-5 8-5h15q5 0 9 5l5 6h3q4 0 5 5v8H59z" fill="#30383c"/><path d="M67 49h16q4 0 7 5H64z" fill="#dbe8ef"/><circle cx="71" cy="68" r="4" fill="#202326"/><circle cx="94" cy="68" r="4" fill="#202326"/></g>',
     weight: '<circle cx="60" cy="60" r="54" fill="#fff" stroke="#d32624" stroke-width="9"/><text x="60" y="72" text-anchor="middle" font-size="35" font-weight="800" fill="#222">7,5т</text>',
     height: '<circle cx="60" cy="60" r="54" fill="#fff" stroke="#d32624" stroke-width="9"/><text x="60" y="72" text-anchor="middle" font-size="33" font-weight="800" fill="#222">3,5м</text>',
     slippery: '<polygon points="60,5 115,108 5,108" fill="#fff" stroke="#d32624" stroke-width="9"/><path d="M38 83q14-18 27 0t25 0M43 94h36" fill="none" stroke="#222" stroke-width="5"/>',
     stones: '<polygon points="60,5 115,108 5,108" fill="#fff" stroke="#d32624" stroke-width="9"/><path d="M33 79l9-17 11 17 8-14 15 19M31 91h57" fill="none" stroke="#222" stroke-width="6"/>',
-    animals: '<polygon points="60,5 115,108 5,108" fill="#fff" stroke="#d32624" stroke-width="9"/><path d="M34 78l10-12 12 5 8-12 10 10 8 1-3 10-10-2-7 12-8-10-12 2z" fill="#222"/>',
+    animals: '<polygon points="60,5 115,108 5,108" fill="#fff" stroke="#d32624" stroke-width="9" stroke-linejoin="round"/><g fill="#202326" stroke="#202326" stroke-linecap="round" stroke-linejoin="round"><path d="M32 78l5-14 10-5 5-12 4 2-4 13-8 5-3 12 5 12h-5l-6-10-3 10h-5l3-13-6-4-7 8-4-2 8-13z"/><path d="M47 60l-7-9-8-2 1-3 10 1 8 8zM51 49l-2-9-6-5 2-3 8 5 3 12zM50 56l8-7 3-10 3 1-1 12-9 9z"/><path d="M49 74l10-8 12 3 9 8-3 4-11-4-9 5-7-2z"/><path d="M68 70l7-10 9-3 4-8 3 2-3 11-8 5-4 8z"/><path d="M67 79l2 13h-4l-5-12M75 79l8 11h-5l-9-9"/></g>',
     tunnel: '<rect x="7" y="7" width="106" height="106" fill="#1d4fb8" stroke="#fff" stroke-width="4"/><path d="M28 91V57a32 32 0 0 1 64 0v34" fill="none" stroke="#fff" stroke-width="8"/><path d="M43 91V59a17 17 0 0 1 34 0v32" fill="none" stroke="#fff" stroke-width="5"/>',
   };
   return m[t] || '';
@@ -539,6 +539,10 @@ var selectedCityIdx = -1;
 var proReturnTab = 'home';
 var dm = location.hash.match(/^#duel-([A-Z0-9]{4})$/);
 var chal = (location.hash.match(/^#vyklyk-(\d+)$/) || [null, null])[1];
+var duelRoom = null;
+var duelPollTimer = null;
+var duelPlayerId = '';
+var duelStarting = false;
 
 function newP(user) {
   return {
@@ -935,7 +939,7 @@ async function aiQ(st) {
   var s = await getSample();
   if (!s) return null;
   try {
-    var response = await s.generateContent(
+    var response = await s.model.generateContent(
       'Створи ОДНЕ тестове завдання з ПДР України про екстрену ситуацію на дорозі. Тема: ' +
       pick(EMT, 1, Math.random)[0] +
       '. Відповідай ЛИШЕ JSON без markdown: {"q":"питання до 30 слів","correct":"правильна відповідь до 12 слів","wrong":["хибна 1","хибна 2","хибна 3"],"x":"пояснення до 25 слів"}. Українською.'
@@ -952,10 +956,10 @@ async function aiQ(st) {
   }
 }
 
-async function aiAsk(prompt, box) {
+async function aiAsk(question, box, context) {
   var s = await getSample();
   if (!s) {
-    box.textContent = 'ШІ-інструктор працює після налаштування Firebase AI Logic. Тренування й тести доступні без обмежень офлайн.';
+    box.textContent = 'ШІ не підключився. ' + (window.PDR_AI_ERROR || 'Перевір Firebase web-конфіг та App Check debug token.');
     return;
   }
   if (!aiOk()) {
@@ -965,12 +969,17 @@ async function aiAsk(prompt, box) {
   }
   box.textContent = 'Готую відповідь…';
   try {
-    var r = await s.generateContent(prompt);
+    var r = await s.templateModel.generateContent({
+      templateId: window.PDR_AI_TEMPLATE_ID || 'input-system-instructions',
+      templateVariables: { question: String(question), context: String(context || 'Звичайне запитання учня.') },
+    });
     P.ai.n++;
     save();
     box.textContent = r.response.text() + '\n\nПеревіряй деталі за текстом ПДР (zakon.rada.gov.ua).';
   } catch (e) {
-    box.textContent = 'Не вдалося отримати відповідь від ШІ.';
+    console.error('Firebase AI Logic: помилка відповіді ШІ-інструктора', e);
+    var detail = e && (e.message || e.code) ? (e.code ? e.code + ': ' : '') + (e.message || '') : 'невідома помилка';
+    box.textContent = 'Не вдалося отримати відповідь від ШІ. ' + detail;
   }
 }
 
@@ -1016,39 +1025,21 @@ async function startEm() {
 /* ---------- Озвучення ---------- */
 var CS = 'speechSynthesis' in window;
 function say(text) {
-  var lang = (P && P.voice) || 'uk-UA';
-  var voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-  var voice = voices.filter(function (v) { return v.lang.toLowerCase() === lang.toLowerCase(); })[0];
-  if (voice) {
-    try {
-      speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = lang;
-      u.voice = voice;
-      u.rate = 0.94;
-      speechSynthesis.speak(u);
-      return;
-    } catch (e) {}
-  }
-  if (lang !== 'uk-UA') {
-    toast('Для цієї мови немає встановленого голосу на пристрої.');
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+    toast('Озвучення не підтримується цим браузером. Спробуй Chrome, Edge або Safari.');
     return;
   }
-  var chunks = String(text).match(/[^.!?;]+[.!?;]*/g) || [String(text)];
-  var queue = [], buf = '';
-  chunks.forEach(function (s) {
-    if ((buf + s).length > 170 && buf) { queue.push(buf); buf = ''; }
-    buf += s;
-  });
-  if (buf) queue.push(buf);
-  function playAudio(i) {
-    if (i >= queue.length) return;
-    var a = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=uk&q=' + encodeURIComponent(queue[i]));
-    a.onended = function () { playAudio(i + 1); };
-    a.onerror = function () { toast('Не вдалося завантажити українське озвучення.'); };
-    a.play().catch(function () { toast('Натисни кнопку озвучення або перевір інтернет.'); });
-  }
-  playAudio(0);
+  var lang = (P && P.voice) || 'uk-UA';
+  try {
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(String(text));
+    var voices = speechSynthesis.getVoices();
+    u.lang = lang;
+    u.voice = voices.filter(function (v) { return v.lang.toLowerCase() === lang.toLowerCase(); })[0] ||
+      voices.filter(function (v) { return v.lang.toLowerCase().indexOf(lang.slice(0, 2).toLowerCase()) === 0; })[0] || null;
+    u.rate = 0.94;
+    speechSynthesis.speak(u);
+  } catch (e) { toast('Не вдалося запустити системне озвучення.'); }
 }
 
 function spk(q) {
@@ -1144,7 +1135,34 @@ function setQ(v) {
   if (navEl) navEl.style.display = v ? 'none' : '';
 }
 
-function stop3d() {
+function when3D(host, what, run) {
+    function fail(msg) {
+      host.innerHTML = '<div class="p3d-fail"><p>' + msg + '</p><button type="button" class="btn sm" data-retry3d>Спробувати знову</button></div>';
+      var b = host.querySelector('[data-retry3d]');
+      if (b) b.onclick = function () { when3D(host, what, run); };
+    }
+    function start() {
+      try { host.innerHTML = ''; run(window.PDR3D); }
+      catch (e) {
+        console.error('3D ' + what, e);
+        fail(/webgl|context/i.test(String(e && e.message))
+          ? 'Цей браузер чи пристрій не підтримує WebGL (' + what + '). Увімкни апаратне прискорення в налаштуваннях браузера й онови сторінку.'
+          : 'Помилка 3D-рендера (' + what + '). Оновіть сторінку.');
+      }
+    }
+    if (window.PDR3D) return start();
+    host.innerHTML = '<div class="p3d-fail"><p>Завантажуємо 3D…</p></div>';
+    var t0 = Date.now();
+    (function wait() {
+      if (window.PDR3D) return start();
+      if (!host.isConnected) return;
+      if (window.PDR3D_ERR) return fail('Не вдалося завантажити 3D-модуль: ' + window.PDR3D_ERR);
+      if (Date.now() - t0 > 12000) return fail('3D-модуль завантажується надто довго. Перевір інтернет і спробуй знову.');
+      setTimeout(wait, 150);
+    })();
+  }
+
+  function stop3d() {
   if (window.PDR3D && typeof window.PDR3D.disposeActive3D === 'function') {
     window.PDR3D.disposeActive3D();
   }
@@ -1296,7 +1314,7 @@ function go(t) {
 
 function begin(qs, title, meta) {
   if (!qs.length) return toast('Не вдалося підготувати завдання');
-  G = { qs: qs, i: 0, score: 0, ok: 0, title: title, meta: meta || {}, e0: P.elo, u0: unl() };
+  G = { qs: qs, i: 0, score: 0, ok: 0, title: title, meta: meta || {}, duel: !!((meta || {}).duelRoom || (meta || {}).duel), e0: P.elo, u0: unl() };
   ask();
 }
 
@@ -1305,7 +1323,20 @@ async function runSpec(spec, title, st, meta) {
   if (title === 'Тренування' && spec && spec[0]) meta.topic = spec[0][0];
   setQ(1);
   app.innerHTML = ld('Готуємо завдання…');
-  begin(await buildQs(spec, st), title, meta);
+  if (meta.duelDeck) {
+    begin(meta.duelDeck, title, meta);
+    duelStarting = false;
+    return;
+  }
+  var qs = await buildQs(spec, st);
+  if (meta.duelRoom && meta.duelStarter) {
+    try {
+      duelRoom = await duelRequest('/' + meta.duelRoom + '/start', 'POST', { playerId: getDuelPlayerId(), deck: qs });
+    } catch (e) { duelStarting = false; setQ(0); toast(e.message); return; }
+  }
+  if (meta.duelRoom && duelRoom && duelRoom.deck) qs = duelRoom.deck;
+  begin(qs, title, meta);
+  duelStarting = false;
 }
 
 /* ---------- Допоміжна кнопка виїзної шухляди ---------- */
@@ -1342,7 +1373,7 @@ function viewHome() {
               '<div class="meta-line" style="margin-top:8px">' +
                 '<span>' + lg() + '</span>' +
                 '<span class="sep">·</span><span class="num">' + Math.round(P.elo) + ' ELO</span>' +
-                '<span class="sep">·</span><span class="num">' + curStreak() + ' дн. серії</span>' +
+                '<span class="sep">·</span><span class="num streak-badge" title="Дні поспіль із тренуванням">🔥 ' + curStreak() + ' дн. серії</span>' +
                 '<span class="sep">·</span><span class="num">' + doneCount + '/' + ST.length + ' етапів</span>' +
                 '<span class="sep">·</span><span class="num">' + (P.coins || 0) + ' монет</span>' +
               '</div>' +
@@ -1611,8 +1642,8 @@ function viewMap() {
     save();
   }
 
-  if (window.PDR3D) {
-    ctrl = window.PDR3D.mountMap3D($('m3'), {
+  when3D($('m3'), 'mountMap3D', function (P3D) {
+    ctrl = P3D.mountMap3D($('m3'), {
       stageCount: ST.length,
       doneMap: P.done,
       currentStage: Math.min(P.stage, maxFree),
@@ -1626,9 +1657,7 @@ function viewMap() {
       isDark: isDarkTheme(),
       onStagePick: handleStageSelect,
     });
-  } else {
-    $('m3').innerHTML = '<div style="padding:28px"><p>3D-мапа завантажується або недоступна — користуйся списком етапів нижче.</p></div>';
-  }
+  });
   P.carAt = sel - 1;
   save();
 
@@ -1740,8 +1769,8 @@ function viewCity() {
   renderDistrictDetail(selectedCityIdx);
 
   var ctrl = null;
-  if (window.PDR3D) {
-    ctrl = window.PDR3D.mountCity3D($('city3d-host'), {
+  when3D($('city3d-host'), 'mountCity3D', function (P3D) {
+    ctrl = P3D.mountCity3D($('city3d-host'), {
       districts: CITY_DISTRICTS,
       openCount: openCount,
       proCount: FREE_CITY_DISTRICTS,
@@ -1757,9 +1786,7 @@ function viewCity() {
         renderDistrictDetail(idx);
       },
     });
-  } else {
-    $('city3d-host').innerHTML = '<div style="padding:28px"><p>3D-місто завантажується або недоступне на цьому пристрої.</p></div>';
-  }
+  });
 
   if ($('city-pro-btn')) $('city-pro-btn').onclick = function () { go('pro'); };
   $('city-reset').onclick = function () { if (ctrl) ctrl.resetCamera(); };
@@ -1820,7 +1847,7 @@ function viewLearn() {
   $('open-flashcards').onclick = function () { if (window.startFlashcards) window.startFlashcards(); };
   $('ta').onclick = function () {
     var q = $('tq').value.trim();
-    if (q) aiAsk('Ти — інструктор з правил дорожнього руху України. Відповідай українською, до 120 слів, за чинними ПДР; якщо не впевнений — скажи про це. Питання учня: ' + q, $('tr'));
+    if (q) aiAsk(q, $('tr'), 'Учень ставить запитання про ПДР. Дай коротку й зрозумілу відповідь.');
   };
   app.onclick = function (e) {
     var b = e.target.closest('button');
@@ -2000,8 +2027,8 @@ function renderGarageTab(container) {
   renderChipsMarkup();
 
   var ctrl = null;
-  if (window.PDR3D) {
-    ctrl = window.PDR3D.mountGarage3D($('garage-3d-host'), {
+  when3D($('garage-3d-host'), 'mountGarage3D', function (P3D) {
+    ctrl = P3D.mountGarage3D($('garage-3d-host'), {
       skinId: P.eq.car || 'c0',
       paintOverride: P.garageSkin || null,
       spoiler: !!(P.pro && P.garageSpoiler),
@@ -2011,9 +2038,7 @@ function renderGarageTab(container) {
         for (var i = 0; i < cams.length; i++) cams[i].classList.remove('on');
       },
     });
-  } else {
-    $('garage-3d-host').innerHTML = '<div style="padding:28px"><p>3D-гараж завантажується або недоступний на цьому пристрої.</p></div>';
-  }
+  });
 
   $('garage-dock-toggle').onclick = function (e) {
     e.stopPropagation();
@@ -2148,7 +2173,7 @@ function renderStatTab(container) {
 
   $('aa').onclick = function () {
     if (!P.pro) { go('pro'); return; }
-    aiAsk('Ти — інструктор з ПДР України. Проаналізуй статистику учня й дай 4–5 коротких пунктів плану тренувань українською (до 150 слів). Дані: ' + JSON.stringify({ elo: Math.round(P.elo), теми: P.st, помилки: P.err.slice(-15) }), $('ar'));
+    aiAsk('Склади персональний план повторення ПДР для учня.', $('ar'), JSON.stringify({ elo: Math.round(P.elo), теми: P.st, помилки: P.err.slice(-15) }));
   };
 }
 
@@ -2221,46 +2246,51 @@ function renderSettingsTab(container) {
 }
 
 function viewPro() {
-  var rows = [
-    ['3D Мапа маршруту', '5 з 12 етапів', 'Усі 12 етапів'],
-    ['3D Гараж (авто, фарби, тюнінг)', '2 авто · 2 фарби', '6 авто · 5 фарб + спойлер'],
-    ['Скіни водія й авто', '7 з 17 образів', 'Усі 17 образів'],
-    ['Онлайн-уроки та 3D-місто', '3 з 8 тем і районів', 'Усі 8 тем і районів'],
-    ['Флешкарти та ШІ-інструктор', '40% карток · 3 ШІ/день', '100% карток · Безліміт'],
+  var plans = [
+    { id: 'study', name: 'Навчання', price: '99 грн / місяць', color: '🧠', items: ['Усі уроки ПДР', 'Повна база тренувальних запитань', 'План підготовки до іспиту'] },
+    { id: 'city', name: 'Місто+', price: '149 грн / місяць', color: '🏙️', items: ['Усе з пакета «Навчання»', 'Усі райони 3D-міста', 'Повний гараж, авто й покриття'] },
+    { id: 'pro', name: 'PRO', price: '490 грн / 3 місяці · ≈163 грн/місяць', color: '⭐', items: ['Усе з пакета «Місто+»', 'Усі етапи мапи та косметичні предмети', 'Необмежений ШІ-інструктор'] },
   ];
+  var selectedPlan = P.selectedPlan || 'pro';
   app.innerHTML =
     '<div class="bento-grid">' +
       '<div class="bento-card span-12 pro-home-card' + (P.pro ? ' is-pro' : '') + '">' +
-        '<div class="kicker">ПІДПИСКА PRO · МОДЕЛЬ 40% / 60%</div>' +
-        '<h1>' + (P.pro ? 'PRO активовано — відкрито 100% контенту' : 'Відкрий усі 100% контенту з PRO') + '</h1>' +
-        '<p>Безкоштовно доступно 40% мапи, уроків, 3D-міста, флешкарт, скінів і 3D-гаража. Решта 60% контенту миттєво відкривається у PRO.</p>' +
-        '<div class="pro-matrix">' +
-          '<div class="pro-matrix-row head"><span>Розділ</span><span>Базовий (40%)</span><span>PRO (100%)</span></div>' +
-          rows.map(function (r) {
-            return '<div class="pro-matrix-row"><b>' + esc(r[0]) + '</b><span class="num" style="color:var(--muted)">' + esc(r[1]) + '</span><span class="num pro-col">✓ ' + esc(r[2]) + '</span></div>';
-          }).join('') +
-        '</div>' +
+        '<div class="kicker">ВАРІАНТИ ПІДПИСКИ</div>' +
+        '<h1>' + (P.pro ? 'Демо-підписка «' + esc(plans.find(function (p) { return p.id === (P.activePlan || selectedPlan); }).name) + '» активна' : 'Обери потрібний рівень доступу') + '</h1>' +
+        '<p>Обери пакет і натисни активацію, щоб переглянути підписку в деморежимі.</p>' +
+        '<div class="subscription-grid">' + plans.map(function (p) {
+          return '<section class="subscription-card' + (p.id === 'pro' ? ' featured' : '') + (selectedPlan === p.id ? ' selected' : '') + '" data-plan-card="' + p.id + '" tabindex="0" role="button" aria-pressed="' + (selectedPlan === p.id) + '">' +
+            '<div class="subscription-icon" aria-hidden="true">' + p.color + '</div>' +
+            '<h2>' + esc(p.name) + '</h2><div class="subscription-price">' + esc(p.price) + '</div>' +
+            '<ul>' + p.items.map(function (item) { return '<li>' + esc(item) + '</li>'; }).join('') + '</ul>' +
+            '<button type="button" class="btn sm subscription-select" data-select-plan="' + p.id + '"' + (selectedPlan === p.id ? ' disabled' : '') + '>' + (selectedPlan === p.id ? 'Обрано' : 'Обрати пакет') + '</button>' +
+          '</section>';
+        }).join('') + '</div>' +
         '<div class="notice-box">' +
           (P.pro
-            ? 'Тестовий режим PRO зараз увімкнений: усі 12 етапів мапи, 8 районів 3D-міста, 8 уроків, 100% флешкарт і 3D-гараж відкриті.'
-            : 'Оплату ще не підключено — активуй PRO в 1 клік для повної перевірки всіх закритих 60% контенту.') +
+            ? 'Демо-підписка «<b>' + esc(plans.find(function (p) { return p.id === (P.activePlan || selectedPlan); }).name) + '</b>» активна.'
+            : 'Вибрано: <b>' + esc(plans.find(function (p) { return p.id === selectedPlan; }).name) + '</b>.') +
         '</div>' +
         '<div class="hero-actions">' +
-          '<button type="button" class="btn' + (P.pro ? ' g' : '') + '" id="pro-activate-btn">' +
-            (P.pro ? 'Вимкнути тест PRO (повернути 40%)' : 'Активувати PRO (тест в 1 клік)') +
-          '</button>' +
+          (P.pro ? '<button type="button" class="btn g" id="pro-activate-btn">Скасувати демо-підписку</button>' : '<button type="button" class="btn" id="pro-activate-btn">Активувати «' + esc(plans.find(function (p) { return p.id === selectedPlan; }).name) + '» у деморежимі</button>') +
           '<button type="button" class="btn g" id="premium-back">Повернутися назад</button>' +
         '</div>' +
       '</div>' +
     '</div>';
 
+  document.querySelectorAll('[data-select-plan]').forEach(function (button) {
+    button.onclick = function (event) { event.stopPropagation(); P.selectedPlan = button.dataset.selectPlan; save(); viewPro(); };
+  });
+  document.querySelectorAll('[data-plan-card]').forEach(function (card) {
+    card.onclick = function () { P.selectedPlan = card.dataset.planCard; save(); viewPro(); };
+    card.onkeydown = function (event) { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); P.selectedPlan = card.dataset.planCard; save(); viewPro(); } };
+  });
   $('pro-activate-btn').onclick = function () {
-    P.pro = P.pro ? 0 : 1;
-    if (!P.pro) sanitizeEquipped();
-    save();
-    hdr();
-    toast(P.pro ? 'PRO активовано! Відкрито 100% контенту.' : 'Повернуто безкоштовний режим 40%.');
-    viewPro();
+    if (P.pro) {
+      P.pro = 0; P.activePlan = ''; sanitizeEquipped(); save(); hdr(); toast('Демо-підписку скасовано.'); viewPro();
+    } else {
+      P.pro = 1; P.activePlan = selectedPlan; save(); hdr(); toast('Демо-підписку «' + plans.find(function (p) { return p.id === selectedPlan; }).name + '» активовано!'); viewPro();
+    }
   };
   $('premium-back').onclick = function () {
     go(proReturnTab && proReturnTab !== 'pro' ? proReturnTab : 'home');
@@ -2321,6 +2351,7 @@ function ask() {
         '<button type="button" class="x" id="qx" aria-label="Вийти">✕</button>' +
       '</div>' +
       '<div class="bar"><i style="width:' + (G.i / G.qs.length) * 100 + '%"></i></div>' +
+      (G.meta && G.meta.duelRoom ? '<div class="notice-box duel-live" id="duel-live" style="margin-bottom:10px">З’єднуємося з другом…</div>' : '') +
       (G.title === 'Знаки на слух' ? '<button type="button" class="btn g sm" id="audio-back" style="margin-bottom:10px">← Назад до навчання</button>' : '') +
       '<div class="card">' +
         vis +
@@ -2366,6 +2397,7 @@ function ask() {
       G.score += gain;
       G.ok++;
     }
+    if (G.meta && G.meta.duelRoom) sendDuelProgress(G.i + 1, G.score, false);
     rec(q, ok, pickIdx >= 0 ? q.o[pickIdx].t || q.o[pickIdx].n : '');
     if (!G.duel) elo(q, ok);
     var msg = (pickIdx < 0 ? 'Час вийшов. ' : ok ? '✓ +' + gain + ' балів. ' : '✕ Неправильно. ') + esc(q.x);
@@ -2409,6 +2441,7 @@ function ask() {
 }
 
 function finish() {
+  if (G && G.meta && G.meta.duelRoom) sendDuelProgress(G.qs.length, G.score, true);
   var isExam = G && G.meta && G.meta.exam;
   if (isExam) clearInterval(G.ex);
 
@@ -2464,6 +2497,7 @@ function finish() {
         '<div class="big" style="margin:12px 0 6px">' + G.score + '</div>' +
         '<p class="num">балів · правильних ' + G.ok + ' з ' + n + '</p>' +
         '<p class="num">Рейтинг: <b>' + Math.round(P.elo) + '</b> (' + (dl >= 0 ? '+' : '') + dl + ')</p>' +
+        (m.duelRoom ? '<p><b>Прогрес змагання передавався наживо.</b></p><div class="notice-box duel-live" id="duel-live" style="margin-top:10px">Чекаємо на результат друга…</div>' : '') +
         (chal !== null && m.quick ? '<p><b>' + (G.score > chal ? 'Ти переміг друга!' : G.score < chal ? 'Друг випередив тебе (' + chal + ')' : 'Нічия з другом!') + '</b></p>' : '') +
       '</div>' +
       (reachedFreeCap
@@ -2502,25 +2536,121 @@ function finish() {
 }
 
 /* ---------- Виклик другу ---------- */
-function viewDuel() {
-  app.innerHTML =
-    '<div class="bento-card" style="max-width:620px">' +
-      '<div class="kicker">ЗМАГАННЯ З ДРУЗЯМИ</div>' +
-      '<h1>Виклик другу</h1>' +
-      '<p>Пройди швидке тренування з 10 питань та надішли другу посилання з твоїм результатом для порівняння балів.</p>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">' +
-        '<button type="button" class="btn" id="challenge-practice">Почати тренування</button>' +
-        '<button type="button" class="btn g" id="challenge-home">На головну</button>' +
-      '</div>' +
-    '</div>';
-  $('challenge-practice').onclick = function () { runSpec([['mix', 10]], 'Швидке тренування', 1, { quick: 1 }); };
-  $('challenge-home').onclick = function () { go('home'); };
+function getDuelPlayerId() {
+  if (duelPlayerId) return duelPlayerId;
+  try { duelPlayerId = localStorage.getItem('pdr-duel-player') || ''; } catch (e) {}
+  if (!duelPlayerId) {
+    duelPlayerId = 'p' + Math.random().toString(36).slice(2, 12);
+    try { localStorage.setItem('pdr-duel-player', duelPlayerId); } catch (e) {}
+  }
+  return duelPlayerId;
 }
 
-function enterDuel() {
-  setQ(1);
-  app.innerHTML = '<div class="card"><h2>Кімната не під’єднана</h2><p>Запусти тренування й поділися результатом з другом.</p><button type="button" class="btn" id="bk">До виклику друга</button></div>';
-  $('bk').onclick = function () { dm = null; go('duel'); };
+function duelRequest(path, method, data) {
+  return fetch('/api/duels' + path, {
+    method: method || 'GET',
+    headers: data ? { 'Content-Type': 'application/json' } : {},
+    body: data ? JSON.stringify(data) : undefined,
+  }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Не вдалося під’єднатись до кімнати.'); return j; }); });
+}
+
+function paintDuelRoom() {
+  if (!duelRoom) return;
+  var players = duelRoom.players || [];
+  var opponent = players.filter(function (p) { return p.id !== getDuelPlayerId(); })[0];
+  var me = players.filter(function (p) { return p.id === getDuelPlayerId(); })[0];
+  var status = $('duel-room-status');
+  var startBtn = $('duel-start');
+  if (status) status.innerHTML = opponent
+    ? '<b>' + esc(opponent.name) + '</b> приєднався · ' + (opponent.finished ? 'фінішував: ' + opponent.score + ' балів' : 'прогрес ' + opponent.progress + '/10 · ' + opponent.score + ' балів')
+    : 'Надішли посилання другу й дочекайся його в кімнаті.';
+  if (startBtn) startBtn.disabled = !opponent || duelRoom.started;
+  if (duelRoom.started && duelRoom.deck && TAB === 'duel' && !G && !inQ && !duelStarting && !(me && me.finished)) {
+    duelStarting = true;
+    runSpec([['mix', 10]], 'Змагання наживо', 1, { quick: 1, duelRoom: duelRoom.code, duelDeck: duelRoom.deck });
+  }
+  var live = $('duel-live');
+  if (live) live.textContent = opponent
+    ? (me && me.finished && opponent.finished
+      ? (me.score > opponent.score ? 'Ти переміг! ' : me.score < opponent.score ? 'Друг переміг · ' : 'Нічия · ') + 'Твій результат ' + me.score + ' — ' + opponent.score + ' балів.'
+      : 'Друг: ' + opponent.progress + '/10 · ' + opponent.score + ' балів')
+    : 'Очікуємо друга…';
+}
+
+function pollDuel() {
+  clearInterval(duelPollTimer);
+  if (!duelRoom) return;
+  var code = duelRoom.code;
+  duelPollTimer = setInterval(function () {
+    duelRequest('/' + code).then(function (r) { duelRoom = r; paintDuelRoom(); }).catch(function (e) {
+      clearInterval(duelPollTimer);
+      toast(e.message);
+    });
+  }, 800);
+}
+
+function sendDuelProgress(progress, score, finished) {
+  if (!duelRoom) return;
+  duelRequest('/' + duelRoom.code + '/progress', 'POST', {
+    playerId: getDuelPlayerId(), progress: progress, score: score, finished: !!finished,
+  }).then(function (r) { duelRoom = r; paintDuelRoom(); }).catch(function () {});
+}
+
+function viewDuel() {
+  clearInterval(duelPollTimer);
+  app.innerHTML =
+    '<div class="bento-card" style="max-width:680px">' +
+      '<div class="kicker">ЗМАГАННЯ З ДРУГОМ · У РЕАЛЬНОМУ ЧАСІ</div>' +
+      '<h1>ПДР-дуель</h1>' +
+      '<p>Створи кімнату та надішли посилання другові. Ви одночасно проходите однакову кількість запитань, а рахунок і прогрес оновлюються наживо.</p>' +
+      (duelRoom
+        ? '<div class="duel-room-card"><div class="kicker">КОД КІМНАТИ</div><div class="duel-room-code">' + esc(duelRoom.code) + '</div><input class="duel-link" id="duel-link" readonly value="' + esc(location.href) + '"><button type="button" class="btn g sm" id="duel-copy" style="margin-top:8px">Скопіювати запрошення</button><div id="duel-room-status" class="notice-box" style="margin-top:12px"></div><button type="button" class="btn full" id="duel-start" style="margin-top:12px">Почати спільний заїзд</button></div>'
+        : '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn" id="duel-create">Створити кімнату</button><label class="duel-join"><span>Є код від друга?</span><input id="duel-code" maxlength="4" placeholder="AB12" aria-label="Код кімнати"><button type="button" class="btn g" id="duel-join">Приєднатися</button></label></div>') +
+      '<button type="button" class="btn g" id="challenge-home" style="margin-top:12px">На головну</button>' +
+    '</div>';
+  $('challenge-home').onclick = function () { clearInterval(duelPollTimer); duelRoom = null; go('home'); };
+  if (duelRoom) {
+    paintDuelRoom();
+    pollDuel();
+    $('duel-link').onclick = function () { this.select(); };
+    $('duel-copy').onclick = function () {
+      var link = $('duel-link').value;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(function () { toast('Посилання на кімнату скопійовано.'); }, function () { $('duel-link').select(); toast('Виділив посилання — скопіюй його.'); });
+      else { $('duel-link').select(); toast('Виділив посилання — скопіюй його.'); }
+    };
+    $('duel-start').onclick = function () {
+      duelStarting = true;
+      $('duel-start').disabled = true;
+      runSpec([['mix', 10]], 'Змагання наживо', 1, { quick: 1, duelRoom: duelRoom.code, duelStarter: 1 });
+    };
+  } else {
+    $('duel-create').onclick = function () {
+      duelRequest('', 'POST', { playerId: getDuelPlayerId(), name: P.nick }).then(function (r) {
+        duelRoom = r; dm = [null, r.code]; location.hash = 'duel-' + r.code; viewDuel();
+      }).catch(function (e) { toast(e.message); });
+    };
+    $('duel-join').onclick = function () {
+      var code = $('duel-code').value.trim().toUpperCase();
+      if (!/^[A-Z0-9]{4}$/.test(code)) return toast('Введи чотиризначний код кімнати.');
+      duelRequest('/' + code + '/join', 'POST', { playerId: getDuelPlayerId(), name: P.nick }).then(function (r) {
+        duelRoom = r; dm = [null, r.code]; location.hash = 'duel-' + r.code; viewDuel();
+      }).catch(function (e) { toast(e.message); });
+    };
+  }
+}
+
+function enterDuel(code) {
+  setQ(0);
+  app.innerHTML = ld('Під’єднуємося до кімнати…');
+  duelRequest('/' + code.toUpperCase() + '/join', 'POST', { playerId: getDuelPlayerId(), name: P.nick }).then(function (r) {
+    duelRoom = r;
+    TAB = 'duel';
+    viewDuel();
+  }).catch(function (e) {
+    duelRoom = null;
+    app.innerHTML = '<div class="card"><h2>Не вдалося приєднатися</h2><p>' + esc(e.message) + '</p><button type="button" class="btn" id="bk">До виклику друга</button></div>';
+    $('bk').onclick = function () { dm = null; location.hash = ''; go('duel'); };
+  });
 }
 
 if (document.readyState === 'loading') {

@@ -85,10 +85,15 @@ body {
 #bg-stage {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
   overflow: hidden;
   isolation: isolate;
+}
+
+#app {
+  position: relative;
+  z-index: 1;
 }
 
 .bg-mesh {
@@ -820,12 +825,16 @@ p {
   display: grid;
   grid-template-columns: 1fr;
   gap: 22px;
-  align-items: center;
+  align-items: start;
 }
+
+.hero-bento > div:first-child { min-width: 0; position: relative; z-index: 1; align-self: start; }
+.hero-bento h1 { overflow-wrap: anywhere; }
 
 @media (min-width: 780px) {
   .hero-bento {
-    grid-template-columns: 1.35fr 0.65fr;
+    grid-template-columns: minmax(0, 1fr) minmax(230px, 0.48fr);
+    gap: 28px;
   }
 }
 
@@ -1957,6 +1966,52 @@ pre {
   font-weight: 700;
 }
 
+.subscription-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.subscription-card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.subscription-card.featured {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-soft);
+}
+.subscription-card { cursor: pointer; transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
+.subscription-card:hover { transform: translateY(-2px); }
+.subscription-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.subscription-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.subscription-select { margin-top: 16px; }
+.subscription-select:disabled { opacity: .8; cursor: default; }
+
+.subscription-icon { font-size: 1.5rem; }
+.subscription-card h2 { margin: 6px 0 2px; }
+.subscription-price { color: var(--accent); font-weight: 800; font-size: 0.92rem; }
+.subscription-card ul { padding-left: 20px; margin: 14px 0 0; color: var(--muted); font-size: 0.88rem; }
+.subscription-card li + li { margin-top: 6px; }
+.subscription-tag { display: inline-block; margin-top: 12px; color: var(--accent); font-size: 0.75rem; font-weight: 700; }
+
+.duel-room-card { margin-top: 16px; padding: 16px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-2); }
+.duel-room-code { margin: 4px 0 10px; font: 800 2rem var(--font-mono); letter-spacing: 0.18em; }
+.duel-link { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--text); }
+.duel-join { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.duel-join span { width: 100%; color: var(--muted); font-size: 0.82rem; }
+.duel-join input { width: 92px; padding: 10px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--text); text-transform: uppercase; font: 700 1rem var(--font-mono); }
+#duel-start:disabled { opacity: 0.55; cursor: not-allowed; }
+.duel-live { padding: 8px 12px; font-size: 0.86rem; }
+
+@media (max-width: 760px) {
+  .subscription-grid { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 620px) {
   .pro-matrix-row {
     grid-template-columns: 1fr;
@@ -1982,3 +2037,5 @@ details.ls.ls-locked summary {
     transition-duration: 0.01ms !important;
   }
 }
+
+.p3d-fail{padding:28px;text-align:center;color:var(--muted)}.p3d-fail p{margin:0 0 12px}
